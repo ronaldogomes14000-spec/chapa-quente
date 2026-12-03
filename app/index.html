@@ -378,6 +378,7 @@ button{cursor:pointer;background:none;border:0;padding:0}
 /* "new version" notice */
 .update{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom, 0px));z-index:60;background:var(--cream);color:var(--on-yolk);padding:8px 8px 8px 16px;border-radius:14px;display:flex;gap:12px;align-items:center;font-weight:700;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.45);width:max-content;max-width:calc(100% - 32px)}
 .update button{background:var(--on-yolk);color:var(--yolk);border:0;border-radius:10px;padding:9px 14px;font:inherit;font-weight:700;cursor:pointer}
+.prof p.mode{font-size:12px;opacity:.65;margin-top:6px}
 /* fixes from the test run */
 .ci-b h4{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;padding-right:18px}
 .toast{white-space:normal;width:max-content;line-height:1.35}
@@ -718,6 +719,7 @@ button{cursor:pointer;background:none;border:0;padding:0}
           <div class="big-av" id="p-av">LA</div>
           <h2 id="p-name">Lucas Andrade</h2>
           <p id="p-phone">+351 912 345 678</p>
+          <p id="p-mode" class="mode"></p>
         </div>
         <div class="stats"><div><b id="st-orders">0</b><small>Pedidos</small></div><div><b id="st-favs">0</b><small>Favoritos</small></div><div><b id="st-pts">0</b><small>Pontos</small></div></div>
         <h3 class="menu-h">Conta</h3>
@@ -848,15 +850,54 @@ const S={
 S.orders.forEach(o=>{if(o.step<3)o.step=3});
 const save=()=>{store.set('cart',S.cart);store.set('favs',[...S.favs]);store.set('addr',S.addr);store.set('pay',S.pay);store.set('coupon',S.coupon);store.set('name',S.name);store.set('phone',S.phone);store.set('notif',S.notif);store.set('orders',S.orders);store.set('logged',S.logged)};
 /* PRIMEIRA only works before the first order */
-const couponError=c=>!COUPONS[c]?'Cupão “'+c.replace(/[<>&"]/g,'')+'” não existe ou expirou.':c==='PRIMEIRA'&&S.orders.length?'O cupão PRIMEIRA só é válido no primeiro pedido.':'';
+const couponError=c=>!COUPONS[c]?'Cupão “'+c.replace(/[<>&"]/g,'')+'” não existe ou expirou.':c==='PRIMEIRA'&&S.orders.some(o=>o.step!==-1)?'O cupão PRIMEIRA só é válido no primeiro pedido.':'';
 if(S.coupon&&couponError(S.coupon))S.coupon=null;
 if(!PAY.find(p=>p.id===S.pay))S.pay='mbway';
 const curOrder=()=>S.orders.find(o=>o.id===S.viewOrder)||S.orders[0]||null;
 const fmtDate=ts=>new Date(ts).toLocaleDateString('pt-PT',{day:'2-digit',month:'short'})+' · '+new Date(ts).toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'});
 const stars=n=>`<span class="mini-st" aria-label="${n} de 5 estrelas">${Array.from({length:5},(_,i)=>i<n?ico('star'):'').join('')}</span>`;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- server (PHP + MySQL in ../api/) ----------
+   On Laragon the app talks to the API. On GitHub Pages there is no PHP, so the
+   app runs in "demo mode" with everything kept only on this device. */
+const API='../api/';
+S.server=false;
+async function api(file,data){
+  const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),8000);
+  try{
+    const opt={signal:ctl.signal,cache:'no-store'};
+    if(data!==undefined)Object.assign(opt,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+    const r=await fetch(API+file,opt);
+    const j=await r.json(); // on GitHub Pages the .php file comes back as text, so this fails → demo mode
+    return {ok:r.ok,status:r.status,...j};
+  }catch(e){return {ok:false,status:0,erro:'Sem ligação ao servidor. Tente outra vez.'}}
+  finally{clearTimeout(t)}
+}
+/* user and orders as the server knows them */
+function fromServer(u,pedidos){
+  S.logged=true;S.name=u.nome;if(u.telemovel)S.phone=u.telemovel;
+  if(pedidos)S.orders=pedidos;
+  if(S.coupon&&couponError(S.coupon))S.coupon=null;
+  save();
+}
+/* follows an order on the server every 4 seconds while it is on its way */
+function watchOrder(id){
+  clearInterval(S.orderTimer);
+  S.orderTimer=setInterval(async()=>{
+    const r=await api('pedido.php?id='+id);if(!r.ok)return;
+    const i=S.orders.findIndex(o=>o.id===id);if(i<0)return;
+    const before=S.orders[i].step;S.orders[i]=r.pedido;save();
+    if(S.cur==='track'&&curOrder()&&curOrder().id===id)renderTrack();
+    if(r.pedido.step!==before&&r.pedido.step===3)toast('Pedido entregue. Bom apetite!');
+    if(r.pedido.step===-1&&before!==-1)toast('O restaurante cancelou o pedido');
+    if(r.pedido.step===3||r.pedido.step===-1)clearInterval(S.orderTimer);
+  },4000);
+}
 
 /* options per product */
 function opts(p){
+  if(p.opcoes!==undefined)return p.opcoes; // menu from the server already brings them
   if(p.cat==='burgers') return {size:{label:'Tamanho',items:[['Simples',0],['Duplo',2.5],['Triplo',4.5]]},extras:[['bacon','Bacon estaladiço',1.5],['cheddar','Cheddar extra',1],['ovo','Ovo estrelado',1],['cebola','Cebola caramelizada',1]]};
   if(p.cat==='combos') return {size:{label:'Tamanho das batatas',items:[['Médias',0],['Grandes',1.5]]},extras:[['shake','Trocar refrigerante por batido',3]]};
   if(p.cat==='bebidas') return p.id==='refri'?null:{size:{label:'Tamanho',items:[['300ml',0],['500ml',1.5]]},extras:[]};
@@ -870,7 +911,7 @@ const count=()=>S.cart.reduce((a,l)=>a+l.qty,0);
 function totals(){
   const sub=S.cart.reduce((a,l)=>a+unit(l)*l.qty,0);
   const c=S.coupon&&COUPONS[S.coupon];
-  const disc=c&&c.pct?sub*c.pct:0;
+  const disc=c&&c.pct?Math.round((sub*c.pct+Number.EPSILON)*100)/100:0; // rounded like the server (cents)
   const fee=sub===0||sub>=FREE_FROM||(c&&c.free)?0:FEE;
   return {sub,disc,fee,total:sub-disc+fee};
 }
@@ -949,7 +990,7 @@ const RENDER={
     /* after the first order: hide the first-order coupon, offer to repeat the last order */
     const last=S.orders[0];
     $('#home-hero').hidden=!!last;
-    $('#home-again').innerHTML=last?`<div class="again"><div class="ci-art">${art(byId(last.items[0].id))}</div><div><b>Pedir de novo?</b><small>${orderSummary(last)}</small><small>${fmt(last.total)} · ${new Date(last.at).toLocaleDateString('pt-PT',{day:'2-digit',month:'2-digit'})}</small></div><button class="btn" data-reorder="${last.id}">Repetir</button></div>`:'';
+    $('#home-again').innerHTML=last&&byId(last.items[0].id)?`<div class="again"><div class="ci-art">${art(byId(last.items[0].id))}</div><div><b>Pedir de novo?</b><small>${orderSummary(last)}</small><small>${fmt(last.total)} · ${new Date(last.at).toLocaleDateString('pt-PT',{day:'2-digit',month:'2-digit'})}</small></div><button class="btn" data-reorder="${last.id}">Repetir</button></div>`:'';
     $('#home-chips').innerHTML=`<button class="chip ${S.homeCat==='all'?'on':''}" data-hcat="all"><svg viewBox="0 0 120 100"><use href="#i-burger"/></svg>Destaques</button>`+CATS.map(c=>`<button class="chip ${S.homeCat===c.id?'on':''}" data-hcat="${c.id}">${art(c.art)}${c.name}</button>`).join('');
     const list=S.homeCat==='all'?P.filter(p=>p.pop):P.filter(p=>p.cat===S.homeCat);
     $('#home-sec').textContent=S.homeCat==='all'?'Os mais pedidos hoje':CATS.find(c=>c.id===S.homeCat).name;
@@ -991,18 +1032,19 @@ const RENDER={
     $('#st-favs').textContent=S.favs.size;
     $('#st-orders').textContent=S.orders.length;
     $('#install').hidden=!installEvt&&!isIOS();
-    $('#st-pts').textContent=S.orders.reduce((a,o)=>a+Math.floor(o.total),0);
+    $('#st-pts').textContent=S.orders.filter(o=>o.step!==-1).reduce((a,o)=>a+Math.floor(o.total),0);
+    $('#p-mode').textContent=S.server?'Conta guardada no servidor':'Modo demonstração · dados só neste dispositivo';
   },
   track(){renderTrack()},
   orders(){
     $('#orders-body').innerHTML=S.orders.length?S.orders.map(o=>`<div class="ord">
       <div class="ord-h"><b>Pedido #${o.id}</b><span>${fmtDate(o.at)}</span></div>
-      <p>${orderSummary(o)}<br>${o.pay}${o.rating?' · '+stars(o.rating):''}</p>
+      <p>${esc(orderSummary(o))}<br>${esc(o.pay)}${o.step===-1?' · <b style="color:#ff8a76">Cancelado</b>':''}${o.rating?' · '+stars(o.rating):''}</p>
       <div class="ord-f"><strong>${fmt(o.total)}</strong><div class="acts"><button data-vieworder="${o.id}">Ver</button><button class="y" data-reorder="${o.id}">Pedir de novo</button></div></div>
     </div>`).join(''):emptyState('fries','Ainda sem pedidos','Quando fizer o seu primeiro pedido, ele aparece aqui.','Ver ementa','home');
   }
 };
-const orderSummary=o=>o.items.map(l=>l.qty+'× '+byId(l.id).name).join(', ');
+const orderSummary=o=>o.items.map(l=>l.qty+'× '+(l.name||(byId(l.id)||{}).name||'Produto')).join(', ');
 
 function updDetail(){
   const p=byId(S.detail);
@@ -1058,8 +1100,15 @@ const STEPS=[['check','Pedido confirmado','O restaurante aceitou o seu pedido'],
 function renderTrack(){
   if(!$('#map-small').innerHTML)$('#map-small').innerHTML=mapSvg('ms',true);
   const o=curOrder();
-  const s=o?o.step:0;
+  const cancelled=!!o&&o.step===-1; // the restaurant cancelled it (server mode)
+  const s=o&&!cancelled?o.step:0;
   if(o){$('#order-id').textContent='#'+o.id;$('#order-total').textContent=fmt(o.total)+' · '+o.pay}
+  if(o&&S.server&&o.step>=0&&o.step<3)watchOrder(o.id);
+  if(cancelled){
+    $('#rate').hidden=true;$('#rider').hidden=true;$('#eta').textContent='Cancelado';
+    $('#tl').innerHTML=`<li class="now"><span class="n">${ico('check','sm')}</span><div><b>Pedido cancelado</b><small>O restaurante cancelou este pedido. Não foi cobrado nada.</small></div></li>`;
+    return;
+  }
   $('#rate').hidden=!(o&&s===3);
   if(o&&s===3){
     $('#rate-stars').innerHTML=[1,2,3,4,5].map(n=>`<button data-rate="${n}" class="${n<=(o.rating||0)?'on':''}" aria-label="${n} estrela${n>1?'s':''}">${ico('star')}</button>`).join('');
@@ -1071,24 +1120,38 @@ function renderTrack(){
   const m=$('#ms-moto'),r=$('#ms-r');
   if(m&&r){const L=r.getTotalLength(),f=[0,.05,.6,1][s],pt=r.getPointAtLength(L*f);m.setAttribute('transform',`translate(${pt.x-17} ${pt.y-20})`);m.style.transition='transform 1.2s ease'}
 }
-function startOrder(){
+async function startOrder(){
   const t=totals();
-  let pay=PAY.find(p=>p.id===S.pay).name;
+  let pay=PAY.find(p=>p.id===S.pay).name, troco=null;
   if(S.pay==='cash'&&S.change){
     const v=parseFloat(S.change.replace(/\./g,'').replace(',','.'));
     if(!(v>=t.total)){const m=$('#change-msg');m.className='change-msg bad';m.textContent='O troco tem de ser para um valor acima de '+fmt(t.total)+'.';$('#change').focus();return}
-    pay+=' · troco para '+fmt(v);
+    pay+=' · troco para '+fmt(v);troco=v;
   }
-  const o={id:4800+Math.floor(Math.random()*199),at:Date.now(),items:S.cart.map(l=>({...l})),total:t.total,pay,step:0,rating:0};
+  let o;
+  if(S.server){
+    /* the server checks everything again and calculates the real total */
+    const btn=$('#place');btn.disabled=true;btn.textContent='A enviar o pedido…';
+    const a=ADDR.find(a=>a.id===S.addr);
+    const r=await api('pedidos.php',{itens:S.cart,morada:a.line+', '+a.city,pagamento:S.pay,troco,cupao:S.coupon});
+    if(!r.ok){
+      if(r.status===401){S.logged=false;save();show('login',{push:false});toast('Entre outra vez para fazer o pedido');return}
+      renderCart();$('#place').insertAdjacentHTML('afterend',`<p class="coupon-msg bad" role="alert" style="margin-top:10px">${esc(r.erro)}</p>`);return;
+    }
+    o=r.pedido;
+  }else{
+    o={id:4800+Math.floor(Math.random()*199),at:Date.now(),items:S.cart.map(l=>({...l})),total:t.total,pay,step:0,rating:0};
+  }
   S.orders.unshift(o);S.viewOrder=o.id;
   S.cart=[];S.coupon=null;S.change='';save();updBadge();
   clearInterval(S.orderTimer);
-  S.orderTimer=setInterval(()=>{if(o.step<3){o.step++;save();if(S.cur==='track'&&curOrder()===o)renderTrack();if(o.step===3){clearInterval(S.orderTimer);toast('Pedido entregue. Bom apetite!')}}},3500);
+  if(S.server)watchOrder(o.id);
+  else S.orderTimer=setInterval(()=>{if(o.step<3){o.step++;save();if(S.cur==='track'&&curOrder()===o)renderTrack();if(o.step===3){clearInterval(S.orderTimer);toast('Pedido entregue. Bom apetite!')}}},3500); // demo: the order moves along by itself
   S.hist=[];show('track',{push:false}); // after paying, Back goes to the home screen
 }
 function reorder(id){
   const o=S.orders.find(o=>o.id===+id);if(!o)return;
-  o.items.forEach(l=>addToCart(l.id,l.size,[...(l.extras||[])],l.qty,l.note));
+  o.items.filter(l=>byId(l.id)).forEach(l=>addToCart(l.id,l.size,[...(l.extras||[])],l.qty,l.note)); // skips products no longer on the menu
   toast('Itens do pedido #'+o.id+' no carrinho');S.hist=[];show('cart',{push:false});
 }
 
@@ -1123,6 +1186,14 @@ $('#f-login').addEventListener('submit',async e=>{
   e.preventDefault();const m=$('#li-email').value.trim(),p=$('#li-pass').value;
   const err=!/^\S+@\S+\.\S+$/.test(m)?'Indique um email válido.':p.length<6?'A palavra-passe tem pelo menos 6 caracteres.':'';
   $('#li-err').textContent=err;if(err)return;
+  if(S.server){
+    const r=await api('entrar.php',{email:m,password:p});
+    if(!r.ok){$('#li-err').textContent=r.erro;return}
+    const eu=await api('eu.php');if(!eu.ok){$('#li-err').textContent=eu.erro;return}
+    if(store.get('email','')!==m){S.cart=[];S.favs=new Set();S.coupon=null;updBadge()} // another person on this device
+    store.set('email',m);fromServer(eu.utilizador,eu.pedidos);$('#li-pass').value='';
+    enterApp('Olá, '+S.name.split(' ')[0]+'!');return;
+  }
   if(store.get('email','')!==m){$('#li-err').textContent='Não há nenhuma conta com este email neste dispositivo. Crie uma conta.';return}
   const saved=store.get('pass','');
   if(saved&&saved!==await hashPass(p)){$('#li-err').textContent='Email ou palavra-passe incorretos.';return}
@@ -1130,20 +1201,26 @@ $('#f-login').addEventListener('submit',async e=>{
 });
 $('#li-forgot').addEventListener('click',()=>{const m=$('#li-email').value.trim();if(!/^\S+@\S+\.\S+$/.test(m)){$('#li-err').textContent='Escreva o seu email para receber o link.';return}$('#li-err').textContent='';toast('Enviámos um link para '+m.replace(/[<>&"]/g,''))});
 $('#loc-ok').addEventListener('click',()=>{if(!S.logged)enterApp('Bem-vindo, '+S.name.split(' ')[0]+'!');else{toast('Morada confirmada');back()}});
-$('#logout').addEventListener('click',()=>{S.logged=false;save();$('#q').value='';runSearch();S.hist=[];$('#li-email').value=store.get('email','');$('#li-pass').value='';show('login',{push:false});toast('Sessão terminada')});
+$('#logout').addEventListener('click',()=>{if(S.server){api('sair.php',{});S.orders=[];clearInterval(S.orderTimer)}S.logged=false;save();$('#q').value='';runSearch();S.hist=[];$('#li-email').value=store.get('email','');$('#li-pass').value='';show('login',{push:false});toast('Sessão terminada')});
 
 /* forms */
-$('#f-signup').addEventListener('submit',e=>{
+$('#f-signup').addEventListener('submit',async e=>{
   e.preventDefault();const n=$('#su-name').value.trim(),m=$('#su-email').value.trim(),p=$('#su-pass').value;
   const err=!n?'Indique o seu nome.':!/^\S+@\S+\.\S+$/.test(m)?'Este email parece incompleto. Confirme o @ e o domínio.':p.length<6?'A palavra-passe tem de ter pelo menos 6 caracteres.':'';
   $('#su-err').textContent=err;if(err)return;
+  if(S.server){ // the account is created on the server (password stored with password_hash)
+    const r=await api('registo.php',{nome:n,email:m,password:p});
+    if(!r.ok){$('#su-err').textContent=r.erro;return}
+  }
   if(store.get('email','')!==m){S.cart=[];S.favs=new Set();S.orders=[];S.coupon=null;updBadge()}
-  S.name=n;store.set('email',m);hashPass(p).then(h=>store.set('pass',h));save();show('phone');
+  S.name=n;store.set('email',m);if(!S.server)hashPass(p).then(h=>store.set('pass',h));save();$('#su-pass').value='';show('phone');
 });
-$('#f-phone').addEventListener('submit',e=>{
+$('#f-phone').addEventListener('submit',async e=>{
   e.preventDefault();const d=$('#ph-num').value.replace(/\D/g,'');
   if(d.length<9){$('#ph-err').textContent='Indique o número com 9 dígitos, ex.: 912 345 678.';return}
-  $('#ph-err').textContent='';S.phone=$('#ph-region').value+' '+$('#ph-num').value;save();show('otp');
+  const tel=$('#ph-region').value+' '+$('#ph-num').value;
+  if(S.server){const r=await api('perfil.php',{telemovel:tel});if(!r.ok){$('#ph-err').textContent=r.erro;return}}
+  $('#ph-err').textContent='';S.phone=tel;save();show('otp');
 });
 /* notification preferences are remembered */
 [['status','#n-status'],['promo','#n-promo'],['menu','#n-menu']].forEach(([k,sel])=>{const i=$(sel);i.checked=!!S.notif[k];i.addEventListener('change',()=>{S.notif[k]=i.checked;save()})});
@@ -1174,14 +1251,16 @@ document.addEventListener('click',e=>{
   if(d.pay){S.pay=d.pay;save();renderCart();if(d.pay==='cash')$('#change').focus({preventScroll:true});return}
   if(d.reorder){reorder(d.reorder);return}
   if(d.vieworder){S.viewOrder=+d.vieworder;show('track');return}
-  if(d.rate){const o=curOrder();if(o){o.rating=+d.rate;save();renderTrack();toast('Avaliação enviada')}return}
+  if(d.rate){const o=curOrder();if(!o)return;
+    if(S.server){api('avaliar.php',{id:o.id,estrelas:+d.rate}).then(r=>{if(!r.ok){toast(esc(r.erro));return}o.rating=+d.rate;save();renderTrack();toast('Avaliação enviada')});return}
+    o.rating=+d.rate;save();renderTrack();toast('Avaliação enviada');return}
   if(d.inc){S.cart[+d.inc].qty++;save();updBadge();renderCart();return}
   if(d.dec){const l=S.cart[+d.dec];if(l.qty>1)l.qty--;else S.cart.splice(+d.dec,1);save();updBadge();renderCart();return}
   if(d.rm){const l=S.cart.splice(+d.rm,1)[0];save();updBadge();renderCart();toast(byId(l.id).name+' removido');return}
   if(d.pw){const i=document.getElementById(d.pw);i.type=i.type==='password'?'text':'password';t.textContent=i.type==='password'?'Mostrar':'Ocultar';return}
   if(d.notifDone!==undefined){if(d.notifDone==='1')toast('Preferências guardadas');if(S.logged)back();else show('location');return}
   if(d.copy){const er=couponError(d.copy);if(er){toast(er);return}const done=()=>toast('Cupão '+d.copy+' aplicado no carrinho');S.coupon=d.copy;save();try{navigator.clipboard.writeText(d.copy).then(done,done)}catch(_){done()}return}
-  if(t.id==='place'){startOrder();return}
+  if(t.id==='place'){if(!t.disabled)startOrder();return}
   if(t.id==='cart-clear'){S.cart=[];save();updBadge();renderCart();toast('Carrinho esvaziado');return}
   if(d.go){if(d.toast)toast(d.toast);show(d.go);return}
   if(d.toast){toast(d.toast)}
@@ -1199,12 +1278,24 @@ document.addEventListener('submit',e=>{
 /* boot */
 fillIcons(document);
 updBadge();
-let start=(location.hash||'').slice(1);
-/* direct link to a product, e.g. #detail/picanha from the site's "Pedir" button */
-if(start.startsWith('detail/')){const id=start.slice(7);if(byId(id)){S.detail=id;S.pendingDetail=id}start='detail'}
-$('#li-email').value=store.get('email',''); // the login screen remembers the last email
-if(!S.logged)show(AUTH.includes(start)?start:(store.get('email','')?'login':'signup'),{push:false});
-else show(RENDER[start]&&!AUTH.includes(start)?start:'home',{push:false});
+(async function boot(){
+  let start=(location.hash||'').slice(1);
+  /* is there a server? (Laragon: yes; GitHub Pages: no → demo mode) */
+  const menu=await api('ementa.php');
+  if(menu.ok&&Array.isArray(menu.produtos)){
+    S.server=true;
+    CATS.splice(0,CATS.length,...menu.categorias);P.splice(0,P.length,...menu.produtos); // prices come from the database
+    S.cart=S.cart.filter(l=>byId(l.id));updBadge();
+    const eu=await api('eu.php');
+    if(eu.ok)fromServer(eu.utilizador,eu.pedidos);
+    else{S.logged=false;S.orders=[];save()} // the server is who decides if there is a session
+  }
+  /* direct link to a product, e.g. #detail/picanha from the site's "Pedir" button */
+  if(start.startsWith('detail/')){const id=start.slice(7);if(byId(id)){S.detail=id;S.pendingDetail=id}start='detail'}
+  $('#li-email').value=store.get('email',''); // the login screen remembers the last email
+  if(!S.logged)show(AUTH.includes(start)?start:(store.get('email','')?'login':'signup'),{push:false});
+  else show(RENDER[start]&&!AUTH.includes(start)?start:'home',{push:false});
+})();
 
 /* install as an app */
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;if(S.cur==='profile')$('#install').hidden=false});

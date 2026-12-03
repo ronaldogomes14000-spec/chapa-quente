@@ -1,5 +1,5 @@
 /* Service worker: guarda o site e a app no dispositivo para abrirem rápido e funcionarem sem internet. */
-const CACHE = 'chapa-quente-v7';
+const CACHE = 'chapa-quente-v8';
 const FILES = ['./', './index.html', './app/', './app/index.html', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './icons/favicon-32.png', './icons/icon-96.png'];
 
@@ -14,6 +14,8 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
+  // the API is never stored: orders and sessions must always come fresh from the server
+  if (new URL(req.url).pathname.includes('/api/')) return;
   // páginas: tenta a rede primeiro (para receber atualizações), senão usa a cópia guardada
   if (req.mode === 'navigate') {
     const page = new URL(req.url).pathname.includes('/app/') ? './app/index.html' : './index.html';

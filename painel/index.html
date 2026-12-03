@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel do restaurante · Chapa Quente</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0C0B09">
+<link rel="icon" type="image/png" sizes="32x32" href="../icons/favicon-32.png">
+<style>
+/* Painel do restaurante: vê os pedidos e avança o estado. Fala com api/admin_pedidos.php. */
+:root{--ink:#0C0B09;--panel:#17150F;--panel-2:#211E16;--line:#2D2920;--yolk:#FFB800;--yolk-2:#FFD15C;--cream:#FFF4DA;--mute:#A39C8A;--on-yolk:#140F02;--red:#E5432D;--green:#46C26B;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ink);color:var(--cream);font-family:"Segoe UI",system-ui,sans-serif;font-size:15px}
+[hidden]{display:none!important}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+header{display:flex;align-items:center;gap:14px;padding:14px 20px;border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(12,11,9,.92);backdrop-filter:blur(8px);z-index:2}
+header img{width:34px;height:34px;border-radius:9px}
+header h1{font-size:19px;margin:0}
+header .info{margin-left:auto;color:var(--mute);font-size:13px;display:flex;gap:14px;align-items:center}
+header .info i{width:8px;height:8px;border-radius:50%;background:var(--green);display:inline-block;margin-right:6px}
+.btn{border:0;border-radius:12px;padding:10px 16px;font-weight:700;background:var(--yolk);color:var(--on-yolk)}
+.btn:hover{background:var(--yolk-2)}
+.btn.ghost{background:var(--panel-2);color:var(--cream)}
+.btn.ghost:hover{background:var(--line)}
+.btn.danger{background:transparent;color:#ff8a76;padding:10px 8px}
+
+/* login */
+.login{max-width:360px;margin:12vh auto;padding:28px;background:var(--panel);border:1px solid var(--line);border-radius:22px}
+.login h2{margin:0 0 6px}
+.login p{color:var(--mute);margin:0 0 20px}
+.login label{display:block;font-size:13px;font-weight:700;color:var(--yolk);margin:14px 0 6px}
+.login input{width:100%;background:var(--ink);border:1px solid var(--line);border-radius:12px;padding:12px 14px;outline:none}
+.login input:focus{border-color:var(--yolk)}
+.login .btn{width:100%;margin-top:20px;height:48px}
+.err{color:#ff8a76;font-size:14px;min-height:20px;margin-top:10px}
+
+/* board */
+.board{display:grid;grid-template-columns:repeat(4,minmax(260px,1fr));gap:16px;padding:20px;align-items:start;overflow-x:auto}
+.col h2{font-size:14px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);margin:0 0 12px;display:flex;justify-content:space-between}
+.col h2 b{background:var(--panel-2);color:var(--cream);border-radius:999px;padding:1px 9px;font-size:13px}
+.col[data-e="confirmado"] h2{color:var(--yolk)}
+.empty{color:var(--mute);font-size:14px;border:1px dashed var(--line);border-radius:16px;padding:18px;text-align:center}
+.ord{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:12px}
+.ord.new{border-color:var(--yolk);box-shadow:0 0 0 3px rgba(255,184,0,.15)}
+.ord-h{display:flex;justify-content:space-between;align-items:baseline}
+.ord-h b{font-size:18px}
+.ord-h span{color:var(--mute);font-size:13px}
+.who{margin:6px 0 10px;font-size:14px}
+.who small{display:block;color:var(--mute)}
+.ord ul{list-style:none;margin:0 0 10px;padding:10px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.ord li{margin-bottom:6px}
+.ord li small{display:block;color:var(--mute)}
+.ord li em{color:var(--yolk-2);font-style:normal}
+.tot{display:flex;justify-content:space-between;font-size:14px;color:var(--mute);margin-bottom:12px}
+.tot b{color:var(--cream);font-size:16px}
+.acts{display:flex;gap:8px;align-items:center}
+.acts .btn:first-child{flex:1}
+.done{font-size:13px;color:var(--mute)}
+@media (max-width:700px){.board{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <img src="../icons/icon-96.png" alt="">
+  <h1>Painel do restaurante</h1>
+  <div class="info" id="info" hidden><span><i></i>Atualiza sozinho</span><button class="btn ghost" id="sair">Sair</button></div>
+</header>
+
+<form class="login" id="login" hidden>
+  <h2>Entrar</h2>
+  <p>Só para a equipa da Chapa Quente.</p>
+  <label for="email">Email</label>
+  <input id="email" type="email" autocomplete="username" required>
+  <label for="pass">Palavra-passe</label>
+  <input id="pass" type="password" autocomplete="current-password" required>
+  <p class="err" id="err" role="alert"></p>
+  <button class="btn" type="submit">Entrar</button>
+</form>
+
+<main class="board" id="board" hidden></main>
+
+<script>
+(function(){
+  const API='../api/';
+  const COLS=[['confirmado','Novos'],['preparacao','Em preparação'],['a_caminho','A caminho'],['fim','Concluídos (24 h)']];
+  const NEXT={confirmado:['preparacao','Começar a preparar'],preparacao:['a_caminho','Saiu para entrega'],a_caminho:['entregue','Marcar como entregue']};
+  const $=s=>document.querySelector(s);
+  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const eur=v=>v.toLocaleString('pt-PT',{style:'currency',currency:'EUR'});
+  const hora=ts=>new Date(ts).toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'});
+  let vistos=null, timer=null;
+
+  async function api(ficheiro,dados){
+    const r=await fetch(API+ficheiro,dados?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(dados)}:{});
+    const j=await r.json().catch(()=>({erro:'Resposta inválida do servidor.'}));
+    return {ok:r.ok,status:r.status,...j};
+  }
+
+  function mostrarLogin(msg){
+    clearInterval(timer);
+    $('#board').hidden=true;$('#info').hidden=true;$('#login').hidden=false;
+    $('#err').textContent=msg||'';
+  }
+
+  async function carregar(){
+    const r=await api('admin_pedidos.php');
+    if(r.status===401)return mostrarLogin();
+    if(r.status===403)return mostrarLogin('Esta conta não é do restaurante.');
+    if(!r.ok){$('#board').innerHTML=`<p class="empty">${esc(r.erro)}</p>`;return}
+    $('#login').hidden=true;$('#board').hidden=false;$('#info').hidden=false;
+
+    const novos=new Set(r.pedidos.filter(p=>p.estado==='confirmado').map(p=>p.id));
+    const chegaram=vistos?[...novos].filter(id=>!vistos.has(id)):[];
+    vistos=novos;
+    document.title=(novos.size?`(${novos.size}) `:'')+'Painel do restaurante · Chapa Quente';
+
+    $('#board').innerHTML=COLS.map(([e,titulo])=>{
+      const lista=r.pedidos.filter(p=>e==='fim'?(p.estado==='entregue'||p.estado==='cancelado'):p.estado===e);
+      return `<section class="col" data-e="${e}"><h2>${titulo}<b>${lista.length}</b></h2>${lista.length?lista.map(p=>cartao(p,chegaram.includes(p.id))).join(''):'<p class="empty">Nada por aqui.</p>'}</section>`;
+    }).join('');
+  }
+
+  function cartao(p,novo){
+    const prox=NEXT[p.estado];
+    return `<article class="ord${novo?' new':''}">
+      <div class="ord-h"><b>#${p.id}</b><span>${hora(p.at)}</span></div>
+      <div class="who">${esc(p.cliente)}<small>${esc(p.telemovel||'sem telemóvel')} · ${esc(p.morada)}</small></div>
+      <ul>${p.items.map(i=>`<li>${i.qty}× ${esc(i.name)}${i.desc?`<small>${esc(i.desc)}</small>`:''}${i.note?`<small><em>“${esc(i.note)}”</em></small>`:''}</li>`).join('')}</ul>
+      <div class="tot"><span>${esc(p.pay)}${p.cupao?' · '+esc(p.cupao):''}</span><b>${eur(p.total)}</b></div>
+      ${prox?`<div class="acts"><button class="btn" data-id="${p.id}" data-estado="${prox[0]}">${prox[1]}</button><button class="btn danger" data-id="${p.id}" data-estado="cancelado">Cancelar</button></div>`
+            :`<p class="done">${p.estado==='cancelado'?'Cancelado':'Entregue'}${p.rating?' · '+'★'.repeat(p.rating):''}</p>`}
+    </article>`;
+  }
+
+  $('#board').addEventListener('click',async e=>{
+    const b=e.target.closest('button[data-estado]');if(!b)return;
+    if(b.dataset.estado==='cancelado'&&!confirm('Cancelar o pedido #'+b.dataset.id+'?'))return;
+    b.disabled=true;
+    const r=await api('admin_pedidos.php',{id:+b.dataset.id,estado:b.dataset.estado});
+    if(!r.ok)alert(r.erro);
+    carregar();
+  });
+
+  $('#login').addEventListener('submit',async e=>{
+    e.preventDefault();
+    const r=await api('entrar.php',{email:$('#email').value,password:$('#pass').value});
+    if(!r.ok)return mostrarLogin(r.erro);
+    if(!r.utilizador.admin)return mostrarLogin('Esta conta não é do restaurante.');
+    $('#pass').value='';iniciar();
+  });
+
+  $('#sair').addEventListener('click',async()=>{await api('sair.php',{});vistos=null;mostrarLogin()});
+
+  function iniciar(){carregar();clearInterval(timer);timer=setInterval(carregar,5000)}
+  iniciar();
+})();
+</script>
+</body>
+</html>
