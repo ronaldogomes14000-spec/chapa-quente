@@ -1,0 +1,480 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Chapa Quente · Hambúrgueres feitos na chapa</title>
+<meta name="description" content="Smash burgers, menus, bowls e batidos feitos na chapa e entregues em Lisboa. Peça pelo site ou instale a app no telemóvel.">
+<meta name="theme-color" content="#0C0B09">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Chapa Quente">
+<meta property="og:title" content="Chapa Quente · Hambúrgueres feitos na chapa">
+<meta property="og:description" content="Peça pelo site ou instale a app no telemóvel.">
+<meta property="og:image" content="icons/icon-512.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap">
+<style>
+/* Site da Chapa Quente: a mesma marca da app (preto e amarelo). A app em si está em app/. */
+:root{
+  --ink:#0C0B09; --panel:#17150F; --panel-2:#211E16; --line:#2D2920;
+  --yolk:#FFB800; --yolk-2:#FFD15C; --cream:#FFF4DA; --mute:#A39C8A; --on-yolk:#140F02; --green:#46C26B;
+  --f-display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+  --f-body:"DM Sans","Segoe UI",system-ui,sans-serif;
+  --wrap:1120px;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{margin:0;background:var(--ink);color:var(--cream);font-family:var(--f-body);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+img,svg{display:block}
+:focus-visible{outline:2px solid var(--yolk-2);outline-offset:3px;border-radius:8px}
+.wrap{width:min(var(--wrap),100% - 40px);margin-inline:auto}
+h1,h2,h3{font-family:var(--f-display);letter-spacing:-.02em;line-height:1.05;margin:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:52px;padding:0 24px;border-radius:14px;background:var(--yolk);color:var(--on-yolk);font-weight:700;text-decoration:none;border:0;font:inherit;font-weight:700;cursor:pointer;transition:background .2s,transform .12s}
+.btn:hover{background:var(--yolk-2)}
+.btn:active{transform:scale(.98)}
+.btn.ghost{background:var(--panel-2);color:var(--cream)}
+.btn.ghost:hover{background:var(--line)}
+.eyebrow{display:inline-block;font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--yolk)}
+.sec{padding:96px 0}
+.sec-h{display:flex;justify-content:space-between;align-items:end;gap:24px;flex-wrap:wrap;margin-bottom:36px}
+.sec-h h2{font-size:clamp(32px,5vw,48px);margin-top:8px}
+.sec-h p{margin:0;color:var(--mute);max-width:420px}
+
+/* header */
+.top{position:sticky;top:0;z-index:20;background:rgba(12,11,9,.86);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:28px;height:68px}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:var(--f-display);font-weight:800;font-size:20px}
+.logo img{width:36px;height:36px;border-radius:10px}
+.top nav{display:flex;gap:24px;margin-left:auto}
+.top nav a{text-decoration:none;color:var(--mute);font-weight:500}
+.top nav a:hover{color:var(--cream)}
+.top .btn{height:42px;padding:0 18px;font-size:15px}
+
+/* hero */
+.hero{position:relative;overflow:hidden;padding:72px 0 88px}
+.hero::before{content:"";position:absolute;width:900px;height:900px;border-radius:50%;right:-320px;top:-300px;background:radial-gradient(circle, rgba(255,184,0,.22), transparent 62%);pointer-events:none}
+.hero .wrap{position:relative;display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:center}
+.hero h1{font-size:clamp(44px,7vw,84px);margin:16px 0 20px}
+.hero h1 span{color:var(--yolk)}
+.hero p.lead{font-size:19px;color:var(--mute);max-width:500px;margin:0 0 32px}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.facts{display:flex;gap:28px;flex-wrap:wrap;margin-top:40px;padding-top:28px;border-top:1px solid var(--line)}
+.facts b{display:block;font-family:var(--f-display);font-size:26px;color:var(--cream)}
+.facts span{color:var(--mute);font-size:14px}
+.hero-art{position:relative;aspect-ratio:1;display:grid;place-items:center}
+.hero-art .disc{position:absolute;inset:6%;border-radius:50%;background:var(--yolk)}
+.hero-art .disc::after{content:"";position:absolute;inset:14%;border-radius:50%;background:var(--yolk-2)}
+.hero-art svg.burger{position:relative;width:78%;filter:drop-shadow(0 30px 30px rgba(0,0,0,.35));animation:float 5s ease-in-out infinite}
+.hero-art svg.side{position:absolute;width:30%;filter:drop-shadow(0 14px 14px rgba(0,0,0,.3))}
+.hero-art .s1{left:0;bottom:6%}
+.hero-art .s2{right:2%;top:6%;width:24%}
+.badge{position:absolute;right:4%;bottom:12%;background:var(--ink);border:1px solid var(--line);border-radius:16px;padding:12px 16px;display:flex;gap:10px;align-items:center;font-size:14px;box-shadow:0 20px 40px rgba(0,0,0,.4)}
+.badge b{display:block;font-size:15px}
+.badge small{color:var(--mute)}
+.badge i{width:10px;height:10px;border-radius:50%;background:var(--green);box-shadow:0 0 0 4px rgba(70,194,107,.2)}
+.badge.closed i{background:#E5432D;box-shadow:0 0 0 4px rgba(229,67,45,.2)}
+@keyframes float{50%{transform:translateY(-10px) rotate(-2deg)}}
+
+/* menu */
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:28px}
+.chip{border:1px solid var(--line);background:var(--panel);color:var(--cream);border-radius:999px;padding:9px 16px;font:inherit;font-size:15px;font-weight:500;cursor:pointer}
+.chip:hover{border-color:var(--mute)}
+.chip[aria-pressed="true"]{background:var(--yolk);border-color:var(--yolk);color:var(--on-yolk);font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:16px;display:flex;flex-direction:column;transition:transform .15s,border-color .15s}
+.card:hover{transform:translateY(-3px);border-color:#4a4434}
+.card .art{background:var(--yolk);border-radius:16px;height:150px;display:grid;place-items:center;margin-bottom:14px}
+.card .art svg{height:76%;width:auto;filter:drop-shadow(0 10px 8px rgba(0,0,0,.25))}
+.card .art .combo{position:relative;height:76%;display:flex;align-items:flex-end}
+.card .art .combo svg{height:100%}
+.card .art .combo svg + svg{position:absolute;right:-26%;bottom:0;height:62%}
+.card h3{font-size:19px;margin-bottom:6px}
+.card p{margin:0 0 14px;color:var(--mute);font-size:14px;flex:1}
+.card .f{display:flex;justify-content:space-between;align-items:center}
+.card .f strong{font-family:var(--f-display);font-size:20px;color:var(--yolk)}
+.card .f a{font-size:14px;font-weight:700;text-decoration:none;background:var(--panel-2);padding:8px 14px;border-radius:10px}
+.card .f a:hover{background:var(--line)}
+.card .meta{font-size:13px;color:var(--mute);margin:-8px 0 12px}
+
+/* how it works */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;counter-reset:s}
+.step{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:28px}
+.step::before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:var(--yolk);color:var(--on-yolk);font-family:var(--f-display);font-weight:800;font-size:20px;margin-bottom:20px}
+.step h3{font-size:22px;margin-bottom:8px}
+.step p{margin:0;color:var(--mute)}
+
+/* app */
+.app-box{background:var(--yolk);color:var(--on-yolk);border-radius:32px;padding:56px;display:grid;grid-template-columns:1.2fr .8fr;gap:48px;align-items:center;overflow:hidden;position:relative}
+.app-box h2{font-size:clamp(32px,5vw,52px);margin:8px 0 16px}
+.app-box .eyebrow{color:var(--on-yolk);opacity:.7}
+.app-box p{margin:0 0 24px;max-width:520px}
+.how{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:28px}
+.how div{background:rgba(0,0,0,.08);border-radius:16px;padding:16px}
+.how > div > b{display:block;margin-bottom:4px}
+.how span{font-size:14px}
+.app-box .btn{background:var(--on-yolk);color:var(--yolk)}
+.app-box .btn:hover{background:#2a2108}
+.app-box .btn.ghost{background:rgba(0,0,0,.1);color:var(--on-yolk)}
+.qr{justify-self:center;text-align:center}
+.qr .code{width:220px;background:var(--yolk);border:3px solid var(--on-yolk);border-radius:20px;padding:12px;margin:0 auto 12px}
+.qr .code svg{width:100%;height:auto}
+.qr small{font-weight:700}
+.installed{display:none;font-weight:700}
+
+/* footer */
+footer{border-top:1px solid var(--line);padding:48px 0 40px;color:var(--mute);font-size:15px}
+footer .wrap{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:32px}
+footer b{color:var(--cream);display:block;margin-bottom:8px}
+footer p{margin:0}
+.note{grid-column:1/-1;border-top:1px solid var(--line);padding-top:20px;font-size:13px}
+
+/* tablet and phone */
+@media (max-width:980px){
+  .grid{grid-template-columns:repeat(2,1fr)}
+  .hero .wrap{grid-template-columns:1fr}
+  .hero-art{max-width:300px;width:100%;margin:0 auto;order:-1}
+  .app-box{grid-template-columns:1fr;padding:36px}
+  .steps{grid-template-columns:1fr}
+}
+@media (max-width:640px){
+  .top nav{display:none}
+  .top .btn{margin-left:auto}
+  .sec{padding:64px 0}
+  .hero{padding:32px 0 56px}
+  .hero p.lead{font-size:17px}
+  .cta .btn{flex:1}
+  .grid{gap:12px}
+  .card{padding:10px;border-radius:18px}
+  .card .art{height:110px;border-radius:12px}
+  .card h3{font-size:16px}
+  .card p{font-size:13px}
+  .card .meta{display:none}
+  .card .f{flex-wrap:wrap;gap:8px}
+  .card .f strong{font-size:17px}
+  .how{grid-template-columns:1fr}
+  .qr{display:none}
+  .app-box{padding:28px 22px;border-radius:24px}
+  footer .wrap{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-burger" viewBox="0 0 120 100">
+      <ellipse cx="60" cy="93" rx="44" ry="4.5" fill="#000" opacity=".22"/>
+      <rect x="16" y="72" width="88" height="17" rx="8.5" fill="var(--bun2,#D3842A)"/>
+      <rect x="12" y="60" width="96" height="14" rx="7" fill="var(--patty,#5C3218)"/>
+      <path d="M20 63h3M40 66h4M70 63h3M90 66h3" stroke="#000" stroke-opacity=".25" stroke-width="2" stroke-linecap="round"/>
+      <path d="M13 56h94l-6 9-6-5-7 9-7-7-9 10-8-9-8 8-7-7-7 8-6-6-7 7z" fill="var(--cheese,#FFC21A)"/>
+      <rect x="15" y="50" width="90" height="7" rx="3.5" fill="#E8432E"/>
+      <path d="M10 45h100v4c-4 5-8 5-12 0s-8 5-12 0-8 5-12 0-8 5-12 0-8 5-12 0-8 5-12 0-8 5-12 0-8 5-12 0-4 5-4 0z" fill="var(--leaf,#5DBB3A)"/>
+      <path d="M12 46C12 19 34 10 60 10s48 9 48 36z" fill="var(--bun,#EAA23C)"/>
+      <path d="M24 33c4-11 15-17 30-18" stroke="#FFD48A" stroke-width="4" fill="none" stroke-linecap="round" opacity=".8"/>
+      <g fill="#FFF1D0"><ellipse cx="46" cy="24" rx="2.6" ry="1.4" transform="rotate(-20 46 24)"/><ellipse cx="62" cy="19" rx="2.6" ry="1.4"/><ellipse cx="78" cy="25" rx="2.6" ry="1.4" transform="rotate(20 78 25)"/><ellipse cx="54" cy="32" rx="2.6" ry="1.4" transform="rotate(10 54 32)"/><ellipse cx="72" cy="35" rx="2.6" ry="1.4" transform="rotate(-15 72 35)"/><ellipse cx="88" cy="36" rx="2.6" ry="1.4" transform="rotate(25 88 36)"/><ellipse cx="36" cy="37" rx="2.6" ry="1.4" transform="rotate(-25 36 37)"/></g>
+    </symbol>
+    <symbol id="i-fries" viewBox="0 0 120 100">
+      <ellipse cx="60" cy="94" rx="30" ry="4" fill="#000" opacity=".22"/>
+      <g stroke="#E09A12" stroke-width="1.5" fill="#FFD447">
+        <rect x="40" y="14" width="8" height="46" rx="2" transform="rotate(-14 44 37)"/>
+        <rect x="52" y="8" width="8" height="50" rx="2" transform="rotate(-4 56 33)"/>
+        <rect x="63" y="12" width="8" height="48" rx="2" transform="rotate(8 67 36)"/>
+        <rect x="73" y="18" width="8" height="44" rx="2" transform="rotate(18 77 40)"/>
+        <rect x="47" y="22" width="8" height="40" rx="2" transform="rotate(4 51 42)"/>
+        <rect x="59" y="20" width="8" height="42" rx="2" transform="rotate(-10 63 41)"/>
+      </g>
+      <path d="M32 46h56l-8 48H40z" fill="var(--box,#E23B2E)"/>
+      <path d="M32 46c10 8 46 8 56 0" fill="none" stroke="#B82A1F" stroke-width="2"/>
+      <path d="M48 66c4 8 20 8 24 0" fill="none" stroke="#FFF4DA" stroke-width="4" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-drink" viewBox="0 0 120 100">
+      <ellipse cx="60" cy="95" rx="22" ry="3.5" fill="#000" opacity=".22"/>
+      <rect x="64" y="2" width="5" height="30" rx="2" fill="#FFF4DA" transform="rotate(14 66 17)"/>
+      <path d="M38 30h44l-6 64H44z" fill="var(--cup,#E23B2E)"/>
+      <path d="M40 52h40l-1.5 16h-37z" fill="#FFF4DA" opacity=".95"/>
+      <path d="M50 60h20" stroke="var(--cup,#E23B2E)" stroke-width="3" stroke-linecap="round"/>
+      <rect x="33" y="22" width="54" height="10" rx="4" fill="#F4F0E6"/>
+      <path d="M46 36l3 52" stroke="#fff" stroke-opacity=".25" stroke-width="3" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-bowl" viewBox="0 0 120 100">
+      <ellipse cx="60" cy="95" rx="40" ry="4" fill="#000" opacity=".22"/>
+      <g fill="#FFF6E0"><circle cx="30" cy="50" r="9"/><circle cx="44" cy="44" r="10"/><circle cx="60" cy="42" r="11"/><circle cx="76" cy="44" r="10"/><circle cx="90" cy="50" r="9"/></g>
+      <g fill="var(--top,#F08A3C)"><rect x="36" y="34" width="18" height="11" rx="4" transform="rotate(-18 45 39)"/><rect x="56" y="30" width="18" height="11" rx="4" transform="rotate(10 65 35)"/></g>
+      <g fill="#6CC04A"><circle cx="80" cy="38" r="4"/><circle cx="87" cy="42" r="4"/><circle cx="76" cy="44" r="3.5"/></g>
+      <path d="M28 40l6 4M32 46l3-6" stroke="#2C2A20" stroke-width="2" stroke-linecap="round"/>
+      <path d="M12 52h96c0 24-20 40-48 40S12 76 12 52z" fill="#1C1A14"/>
+      <path d="M12 52h96" stroke="var(--rim,#FFB800)" stroke-width="4" stroke-linecap="round"/>
+      <path d="M26 64c6 10 16 16 30 18" stroke="#FFF" stroke-opacity=".12" stroke-width="4" fill="none" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-sundae" viewBox="0 0 120 100">
+      <ellipse cx="60" cy="95" rx="22" ry="3.5" fill="#000" opacity=".22"/>
+      <path d="M38 54h44l-8 40H46z" fill="#FFF4DA" opacity=".9"/>
+      <path d="M40 62h40" stroke="#E2D6BC" stroke-width="2"/>
+      <ellipse cx="60" cy="50" rx="26" ry="9" fill="#FFFBF0"/>
+      <ellipse cx="60" cy="38" rx="21" ry="9" fill="#FFFBF0"/>
+      <ellipse cx="60" cy="27" rx="15" ry="8" fill="#FFFBF0"/>
+      <path d="M58 16c2-4 6-5 8-3" fill="none" stroke="#FFFBF0" stroke-width="5" stroke-linecap="round"/>
+      <path d="M37 46c4 8 8 0 12 6s8-2 12 4 8-4 12 2 6-4 10-8c-4-6-42-8-46-4z" fill="var(--sauce,#B8661E)"/>
+      <circle cx="68" cy="14" r="6" fill="#E5432D"/>
+      <path d="M68 8c1-5 4-7 8-8" stroke="#3E7A23" stroke-width="2" fill="none"/>
+    </symbol>
+    <symbol id="i-nuggets" viewBox="0 0 120 100">
+      <ellipse cx="60" cy="93" rx="42" ry="4" fill="#000" opacity=".22"/>
+      <path d="M18 70h84l-6 20H24z" fill="var(--box,#E23B2E)"/>
+      <g fill="#E3A246" stroke="#B9761F" stroke-width="1.5">
+        <path d="M26 58c0-12 22-14 26-4 4 9-4 16-14 16s-12-6-12-12z"/>
+        <path d="M52 50c2-12 26-10 26 2 0 10-8 16-16 15s-12-8-10-17z"/>
+        <path d="M74 60c-2-10 20-14 24-4 3 8-4 14-12 14s-11-4-12-10z"/>
+        <path d="M38 70c-2-9 16-12 20-4s-4 10-10 10-9-2-10-6z"/>
+        <path d="M60 70c0-8 18-9 20-2s-5 9-11 9-9-3-9-7z"/>
+      </g>
+      <g fill="#B9761F" opacity=".6"><circle cx="36" cy="58" r="1.4"/><circle cx="44" cy="62" r="1.2"/><circle cx="62" cy="54" r="1.4"/><circle cx="68" cy="60" r="1.2"/><circle cx="84" cy="60" r="1.4"/></g>
+    </symbol>
+    <symbol id="i-moto" viewBox="0 0 40 30">
+      <circle cx="9" cy="22" r="6" fill="none" stroke="#FFB800" stroke-width="3"/>
+      <circle cx="31" cy="22" r="6" fill="none" stroke="#FFB800" stroke-width="3"/>
+      <path d="M9 22l8-10h10l4 10M17 12l-3-5h-4" fill="none" stroke="#FFB800" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="20" y="2" width="12" height="10" rx="2" fill="#FFB800"/>
+    </symbol>
+  </defs>
+</svg>
+
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="./"><img src="icons/icon-192.png" alt="">Chapa Quente</a>
+    <nav aria-label="Secções">
+      <a href="#ementa">Ementa</a>
+      <a href="#como">Como funciona</a>
+      <a href="#app">App</a>
+    </nav>
+    <a class="btn" href="app/">Pedir agora</a>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <div>
+        <span class="eyebrow">Smash burgers · Lisboa</span>
+        <h1>Feito na chapa.<br><span>À sua porta</span> em 30&nbsp;minutos.</h1>
+        <p class="lead">Carne prensada na chapa até ganhar crosta, pão brioche tostado e batatas cortadas à mão. Peça pelo site ou pela app.</p>
+        <div class="cta">
+          <a class="btn" href="app/">Pedir agora</a>
+          <a class="btn ghost" href="#app">Instalar a app</a>
+        </div>
+        <div class="facts">
+          <div><b>4,9 ★</b><span>mais de 12 mil avaliações</span></div>
+          <div><b>25–35 min</b><span>tempo médio de entrega</span></div>
+          <div><b>Grátis</b><span>entrega a partir de 25 €</span></div>
+        </div>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="disc"></div>
+        <svg class="burger" viewBox="0 0 120 100"><use href="#i-burger"/></svg>
+        <svg class="side s1" viewBox="0 0 120 100"><use href="#i-fries"/></svg>
+        <svg class="side s2" viewBox="0 0 120 100"><use href="#i-drink"/></svg>
+        <div class="badge" id="open"><i></i><div><b>Aberto agora</b><small>Todos os dias, 12h–23h</small></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="ementa">
+    <div class="wrap">
+      <div class="sec-h">
+        <div><span class="eyebrow">Ementa</span><h2>O que sai da chapa</h2></div>
+        <p>Escolha o tamanho, os extras e as observações na app. Os preços já incluem IVA.</p>
+      </div>
+      <div class="chips" role="group" aria-label="Filtrar a ementa"><button class="chip" data-f="pop" aria-pressed="true">Mais pedidos</button><button class="chip" data-f="burgers" aria-pressed="false">Hambúrgueres</button><button class="chip" data-f="combos" aria-pressed="false">Menus</button><button class="chip" data-f="bowls" aria-pressed="false">Bowls</button><button class="chip" data-f="bebidas" aria-pressed="false">Bebidas</button><button class="chip" data-f="acomp" aria-pressed="false">Acompanhamentos</button><button class="chip" data-f="doces" aria-pressed="false">Sobremesas</button></div>
+      <div class="grid" id="grid">
+        <article class="card" data-cat="burgers" data-pop="1">
+          <div class="art" aria-hidden="true"><svg viewBox="0 0 120 100" style=""><use href="#i-burger"/></svg></div>
+          <h3>Smash Clássico</h3>
+          <div class="meta">★ 4,9 · 15–20 min · 640 kcal</div>
+          <p>2 carnes de 80g, cheddar, pickles e molho da casa.</p>
+          <div class="f"><strong>8,90 €</strong><a href="app/">Pedir</a></div>
+        </article>
+        <article class="card" data-cat="burgers" data-pop="1">
+          <div class="art" aria-hidden="true"><svg viewBox="0 0 120 100" style="--patty:#45210F;--cheese:#FFA51A"><use href="#i-burger"/></svg></div>
+          <h3>Bacon Lovers</h3>
+          <div class="meta">★ 4,8 · 18–25 min · 820 kcal</div>
+          <p>Carne de 180g, bacon estaladiço e cebola caramelizada.</p>
+          <div class="f"><strong>10,90 €</strong><a href="app/">Pedir</a></div>
+        </article>
+        <article class="card" data-cat="burgers" data-pop="0" hidden>
+          <div class="art" aria-hidden="true"><svg viewBox="0 0 120 100" style="--patty:#D48A2C;--cheese:#FFE07A"><use href="#i-burger"/></svg></div>
+          <h3>Frango Crocante</h3>
+          <div class="meta">★ 4,7 · 15–20 min · 710 kcal</div>
+          <p>Frango panado, maionese de alho e alface.</p>
+          <div class="f"><strong>9,50 €</strong><a href="app/">Pedir</a></div>
+        </article>
+        <article class="card" data-cat="burgers" data-pop="0" hidden>
+          <div class="art" aria-hidden="true"><svg viewBox="0 0 120 100" style="--patty:#7C8A34;--cheese:#F6EBCB;--bun:#C9893A"><use href="#i-burger"/></svg></div>
+          <h3>Veggie Grão</h3>
+          <div class="meta">★ 4,6 · 15–20 min · 520 kcal</div>
+          <p>Grão-de-bico, rúcula, tomate e tahini.</p>
+          <div class="f"><strong>8,50 €</strong><a href="app/">Pedir</a></div>
+        </article>
+        <article class="card" data-cat="burgers" data-pop="1">
+          <div class="art" aria-hidden="true"><svg viewBox="0 0 120 100" style="--patty:#3A1A0C;--cheese:#FF9419;--leaf:#4AA53A"><use href="#i-burger"/></svg></div>
+          <h3>Picanha BBQ</h3>
+          <div class="meta">★ 4,9 · 20–25 min · 890 kcal</div>
+          <p>Carne de picanha de 200g e molho barbecue da casa.</p>
+          <div class="f"><strong>12,90 €</strong><a href="app/">Pedir</a></div>
+        </article>
+        <article class="card" data-cat="combos" data-pop="1">
+          <div class="art" aria-hidden="true"><span class="combo"><svg viewBox="0 0 120 100" style=""><use href="#i-burger"/></svg><svg viewBox="0 0 120 100"><use href="#i-fries"/></svg></span></div>
+          <h3>Menu Smash</h3>
+          <div class="meta">★ 4,9 · 15–20 min · 1180 kcal</div>
+          <p>Smash Clássico + batatas médias + refrigerante.</p>
+          <div class="f"><strong>12,90 €</strong><a href="app/">Pedir</a></div>
+        </article>
+        <article class="card" data-cat="combos" data-pop="0" hidden>
+          <div class="art" aria-hidden="true"><span class="combo"><svg viewBox="0 0 120 100" style="--patty:#D48A2C;--cheese:#FFE07A"><use href="#i-burger"/></svg><svg viewBox="0 0 120 100"><use href="#i-fries"/></svg></span></div>
+          <h3>Menu Frango</h3>
+          <div class="meta">★ 4,7 · 15–20 min · 1240 kcal</div>
+          <p>Frango Crocante + batatas médias + refrigerante.</p>
+          <div class="f"><strong>13,50 €</strong><a href="app/">Pedir</a></div>
+        </article>
+        <article class="card" data-cat="bowls" data-pop="0" hidden>
+          <div class="art" aria-hidden="true"><svg viewBox="0 0 120 100" style=""><use href="#i-bowl"/></svg></div>
+          <h3>Bowl Teriyaki</h3>
+          <div class="meta">★ 4,8 · 15–20 min · 580 kcal</div>
+          <p>Arroz, frango teriyaki, edamame e sésamo.</p>
+          <div class="f"><strong>10,50 €</strong><a href="app/">Pedir</a></div>
+        </article>
+        <article class="card" data-cat="bowls" data-pop="0" hidden>
+          <div class="art" aria-hidden="true"><svg viewBox="0 0 120 100" style="--top:#C9361F;--rim:#46C26B"><use href="#i-bowl"/></svg></div>
+          <h3>Bowl Mexicano</h3>
+          <div class="meta">★ 4,6 · 15–20 min · 610 kcal</div>
+          <p>Arroz, carne desfiada, feijão preto e guacamole.</p>
+          <div class="f"><strong>9,90 €</strong><a href="app/">Pedir</a></div>
+        </article>
+        <article class="card" data-cat="bebidas" data-pop="0" hidden>
+          <div class="art" aria-hidden="true"><svg viewBox="0 0 120 100" style=""><use href="#i-drink"/></svg></div>
+          <h3>Refrigerante lata</h3>
+          <div class="meta">★ 4,8 · 5 min · 140 kcal</div>
+          <p>Cola, laranja ou ice tea. 330ml.</p>
+          <div class="f"><strong>1,90 €</strong><a href="app/">Pedir</a></div>
+        </article>
+        <article class="card" data-cat="bebidas" data-pop="1">
+          <div class="art" aria-hidden="true"><svg viewBox="0 0 120 100" style="--cup:#7A4A28"><use href="#i-drink"/></svg></div>
+          <h3>Batido Ovomaltine</h3>
+          <div class="meta">★ 4,9 · 8–10 min · 560 kcal</div>
+          <p>Gelado de baunilha batido com Ovomaltine.</p>
+          <div class="f"><strong>4,90 €</strong><a href="app/">Pedir</a></div>
+        </article>
+        <article class="card" data-cat="acomp" data-pop="1">
+          <div class="art" aria-hidden="true"><svg viewBox="0 0 120 100" style=""><use href="#i-fries"/></svg></div>
+          <h3>Batatas Rústicas</h3>
+          <div class="meta">★ 4,8 · 10 min · 420 kcal</div>
+          <p>Com casca, alecrim e flor de sal.</p>
+          <div class="f"><strong>3,50 €</strong><a href="app/">Pedir</a></div>
+        </article>
+        <article class="card" data-cat="acomp" data-pop="0" hidden>
+          <div class="art" aria-hidden="true"><svg viewBox="0 0 120 100" style=""><use href="#i-nuggets"/></svg></div>
+          <h3>Nuggets (8 un.)</h3>
+          <div class="meta">★ 4,6 · 10 min · 380 kcal</div>
+          <p>Peito de frango panado com molho de mostarda e mel.</p>
+          <div class="f"><strong>4,50 €</strong><a href="app/">Pedir</a></div>
+        </article>
+        <article class="card" data-cat="doces" data-pop="0" hidden>
+          <div class="art" aria-hidden="true"><svg viewBox="0 0 120 100" style=""><use href="#i-sundae"/></svg></div>
+          <h3>Sundae Caramelo</h3>
+          <div class="meta">★ 4,9 · 5 min · 410 kcal</div>
+          <p>Gelado de nata, caramelo e amendoim.</p>
+          <div class="f"><strong>3,90 €</strong><a href="app/">Pedir</a></div>
+        </article>
+        <article class="card" data-cat="doces" data-pop="0" hidden>
+          <div class="art" aria-hidden="true"><svg viewBox="0 0 120 100" style="--sauce:#4A2412"><use href="#i-sundae"/></svg></div>
+          <h3>Sundae Chocolate</h3>
+          <div class="meta">★ 4,8 · 5 min · 440 kcal</div>
+          <p>Gelado de nata, chocolate quente e granulado.</p>
+          <div class="f"><strong>3,90 €</strong><a href="app/">Pedir</a></div>
+        </article></div>
+    </div>
+  </section>
+
+  <section class="sec" id="como" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-h">
+        <div><span class="eyebrow">Como funciona</span><h2>Três passos até à primeira dentada</h2></div>
+      </div>
+      <div class="steps">
+        <div class="step"><h3>Escolha</h3><p>Monte o seu pedido: tamanho, extras e observações como "sem cebola".</p></div>
+        <div class="step"><h3>Pague</h3><p>MB WAY, cartão ou dinheiro na entrega. No primeiro pedido, use o cupão <b style="color:var(--cream)">PRIMEIRA</b> e tem 15% de desconto.</p></div>
+        <div class="step"><h3>Receba</h3><p>Acompanhe o pedido em tempo real, da chapa até à sua porta, e avalie no fim.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="app" style="padding-top:0">
+    <div class="wrap">
+      <div class="app-box">
+        <div>
+          <span class="eyebrow">App para telemóvel</span>
+          <h2>Tenha a Chapa Quente no ecrã principal</h2>
+          <p>A app instala-se diretamente a partir deste site, sem loja de aplicações. Abre em ecrã inteiro, guarda os seus pedidos e funciona mesmo com pouca rede.</p>
+          <div class="how">
+            <div><b>Android</b><span>No Chrome, toque em <b>Instalar app</b> (ou no menu ⋮ → Instalar app).</span></div>
+            <div><b>iPhone</b><span>No Safari, toque em Partilhar <b>⬆</b> → <b>Adicionar ao ecrã principal</b>.</span></div>
+          </div>
+          <div class="cta">
+            <button class="btn" id="install" hidden>Instalar agora</button>
+            <a class="btn ghost" href="app/">Abrir a app</a>
+          </div>
+          <p class="installed" id="installed">✓ A app já está instalada neste dispositivo.</p>
+        </div>
+        <div class="qr">
+          <div class="code" aria-label="Código QR com o endereço do site"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 35 35" shape-rendering="crispEdges"><path fill="#FFB800" d="M0 0h35v35H0z"/><path stroke="#140F02" d="M1 1.5h7m4 0h3m2 0h1m2 0h1m1 0h1m1 0h1m2 0h7M1 2.5h1m5 0h1m2 0h1m3 0h4m3 0h2m2 0h1m1 0h1m5 0h1M1 3.5h1m1 0h3m1 0h1m1 0h3m1 0h2m1 0h2m4 0h1m4 0h1m1 0h3m1 0h1M1 4.5h1m1 0h3m1 0h1m1 0h2m1 0h1m2 0h5m3 0h2m2 0h1m1 0h3m1 0h1M1 5.5h1m1 0h3m1 0h1m1 0h1m1 0h3m2 0h1m2 0h4m1 0h1m2 0h1m1 0h3m1 0h1M1 6.5h1m5 0h1m1 0h2m2 0h2m1 0h2m4 0h2m3 0h1m5 0h1M1 7.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M9 8.5h2m1 0h2m1 0h2m2 0h1m1 0h2m2 0h1M1 9.5h1m1 0h5m2 0h2m2 0h1m1 0h1m1 0h2m1 0h1m1 0h1m1 0h1m1 0h5M1 10.5h5m4 0h1m2 0h1m3 0h2m1 0h1m1 0h1m1 0h1m2 0h2m1 0h4M6 11.5h7m3 0h1m1 0h1m2 0h2m4 0h1m1 0h1m1 0h2M2 12.5h3m3 0h1m1 0h4m1 0h2m3 0h1m1 0h2m1 0h2m2 0h4M2 13.5h1m1 0h1m2 0h1m1 0h2m1 0h2m2 0h1m2 0h1m1 0h1m3 0h2m1 0h3m2 0h1M1 14.5h2m1 0h1m4 0h1m1 0h1m1 0h1m1 0h3m1 0h3m2 0h1m2 0h1m2 0h4M1 15.5h1m2 0h4m1 0h2m2 0h1m1 0h1m3 0h1m3 0h1m1 0h5m1 0h2M3 16.5h1m2 0h1m1 0h2m2 0h1m2 0h1m1 0h1m1 0h5m1 0h3m1 0h3M1 17.5h1m2 0h1m1 0h2m2 0h1m1 0h1m1 0h1m2 0h5m1 0h4m1 0h2m3 0h1M2 18.5h1m1 0h2m4 0h1m1 0h1m4 0h2m1 0h2m2 0h1m1 0h3m1 0h2m1 0h1M4 19.5h2m1 0h1m1 0h1m1 0h1m1 0h1m1 0h4m2 0h3m1 0h5m1 0h2M3 20.5h1m1 0h1m3 0h2m1 0h1m2 0h1m2 0h2m1 0h4m1 0h8M2 21.5h3m2 0h3m2 0h6m5 0h3m2 0h3m1 0h1M1 22.5h2m5 0h1m1 0h1m2 0h1m1 0h2m2 0h6m2 0h2m4 0h1M1 23.5h1m4 0h9m1 0h2m1 0h1m1 0h1m1 0h1m4 0h2m1 0h2M1 24.5h1m1 0h2m3 0h2m1 0h6m2 0h1m1 0h5m1 0h2m1 0h2m1 0h1M1 25.5h1m2 0h4m2 0h1m2 0h1m2 0h4m3 0h1m1 0h6m1 0h1M9 26.5h1m5 0h1m1 0h1m2 0h3m2 0h1m3 0h1m1 0h1m1 0h1M1 27.5h7m4 0h1m2 0h3m1 0h1m1 0h2m1 0h2m1 0h1m1 0h1m1 0h2M1 28.5h1m5 0h1m1 0h1m3 0h1m2 0h2m3 0h5m3 0h3m1 0h1M1 29.5h1m1 0h3m1 0h1m1 0h1m1 0h3m1 0h1m3 0h2m2 0h1m1 0h6m1 0h2M1 30.5h1m1 0h3m1 0h1m1 0h1m3 0h1m2 0h2m2 0h2m1 0h2m1 0h1m2 0h5M1 31.5h1m1 0h3m1 0h1m1 0h1m1 0h1m1 0h1m5 0h1m1 0h1m1 0h2m2 0h2m1 0h2M1 32.5h1m5 0h1m2 0h1m1 0h1m1 0h1m2 0h1m1 0h1m1 0h3m2 0h2m1 0h3M1 33.5h7m1 0h7m2 0h2m3 0h6m3 0h1"/></svg></div>
+          <small>Aponte a câmara do telemóvel</small>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div><b>Chapa Quente</b><p>Rua Augusta, 150 · Lisboa<br>Todos os dias, 12h–23h</p></div>
+    <div><b>Pedir</b><p><a href="app/">Abrir a app</a><br><a href="#ementa">Ver a ementa</a></p></div>
+    <div><b>App</b><p><a href="#app">Instalar no telemóvel</a></p></div>
+    <p class="note">Projeto escolar (PAP). A Chapa Quente é fictícia: os pedidos, pagamentos e entregas são simulados e nada é cobrado.</p>
+  </div>
+</footer>
+
+<script>
+(function(){
+  /* aberto ou fechado (12h–23h, hora de Portugal) */
+  const h=+new Intl.DateTimeFormat('pt-PT',{hour:'numeric',hourCycle:'h23',timeZone:'Europe/Lisbon'}).format(new Date());
+  if(h<12||h>=23){const o=document.getElementById('open');o.classList.add('closed');o.querySelector('b').textContent='Fechado agora';o.querySelector('small').textContent='Abre às 12h · pode ver a ementa'}
+
+  /* filtro da ementa */
+  const chips=[...document.querySelectorAll('.chip')], cards=[...document.querySelectorAll('.card')];
+  chips.forEach(c=>c.addEventListener('click',()=>{
+    chips.forEach(x=>x.setAttribute('aria-pressed',x===c));
+    const f=c.dataset.f;
+    cards.forEach(k=>k.hidden=f==='pop'?k.dataset.pop!=='1':k.dataset.cat!==f);
+  }));
+
+  /* instalar a app (Chrome/Edge/Android mostram o pedido de instalação) */
+  let evt=null;
+  const btn=document.getElementById('install');
+  const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+  if(standalone)document.getElementById('installed').style.display='block';
+  window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();evt=e;btn.hidden=false});
+  btn.addEventListener('click',async()=>{if(!evt)return;evt.prompt();await evt.userChoice;evt=null;btn.hidden=true});
+  window.addEventListener('appinstalled',()=>{btn.hidden=true;document.getElementById('installed').style.display='block'});
+
+  /* guarda o site e a app para funcionarem sem internet (só em http/https) */
+  if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+})();
+</script>
+</body>
+</html>
