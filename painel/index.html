@@ -59,12 +59,49 @@ header .info i{width:8px;height:8px;border-radius:50%;background:var(--green);di
 .acts .btn:first-child{flex:1}
 .done{font-size:13px;color:var(--mute)}
 @media (max-width:700px){.board{grid-template-columns:1fr}}
+
+/* tabs */
+.tabs{display:flex;gap:4px;margin-left:24px}
+.tabs button{background:none;border:0;padding:8px 14px;border-radius:10px;color:var(--mute);font-weight:700}
+.tabs button:hover{color:var(--cream)}
+.tabs button[aria-selected="true"]{background:var(--panel-2);color:var(--yolk)}
+.view{padding:20px;max-width:1000px}
+
+/* menu */
+.menu-t{width:100%;border-collapse:collapse}
+.menu-t th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);padding:8px 10px;border-bottom:1px solid var(--line)}
+.menu-t td{padding:10px;border-bottom:1px solid var(--line);vertical-align:middle}
+.menu-t tr.off td:not(:last-child){opacity:.45}
+.menu-t small{color:var(--mute)}
+.price{display:flex;align-items:center;gap:6px}
+.price input{width:90px;background:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px 10px;text-align:right;outline:none}
+.price input:focus{border-color:var(--yolk)}
+.price .ok{color:var(--green);font-size:13px}
+.tog{border:0;border-radius:999px;padding:7px 14px;font-weight:700;font-size:13px;background:rgba(70,194,107,.15);color:var(--green)}
+.tog.off{background:rgba(229,67,45,.15);color:#ff8a76}
+
+/* summary */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:24px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px}
+.stat small{color:var(--mute);font-size:13px}
+.stat b{display:block;font-size:28px;margin-top:6px;color:var(--yolk)}
+.top5{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px}
+.top5 h2{font-size:16px;margin:0 0 12px}
+.top5 li{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)}
+.top5 li:last-child{border:0}
+.top5 ol{margin:0;padding:0;list-style:none}
+@media (max-width:700px){header{flex-wrap:wrap}.tabs{margin-left:0;order:3;width:100%}}
 </style>
 </head>
 <body>
 <header>
   <img src="../icons/icon-96.png" alt="">
   <h1>Painel do restaurante</h1>
+  <nav class="tabs" id="tabs" role="tablist" hidden>
+    <button role="tab" data-aba="pedidos" aria-selected="true">Pedidos</button>
+    <button role="tab" data-aba="ementa" aria-selected="false">Ementa</button>
+    <button role="tab" data-aba="resumo" aria-selected="false">Resumo do dia</button>
+  </nav>
   <div class="info" id="info" hidden><span><i></i>Atualiza sozinho</span><button class="btn ghost" id="sair">Sair</button></div>
 </header>
 
@@ -80,17 +117,19 @@ header .info i{width:8px;height:8px;border-radius:50%;background:var(--green);di
 </form>
 
 <main class="board" id="board" hidden></main>
+<main class="view" id="ementa" hidden></main>
+<main class="view" id="resumo" hidden></main>
 
 <script>
 (function(){
   const API='../api/';
   const COLS=[['confirmado','Novos'],['preparacao','Em preparação'],['a_caminho','A caminho'],['fim','Concluídos (24 h)']];
   const NEXT={confirmado:['preparacao','Começar a preparar'],preparacao:['a_caminho','Saiu para entrega'],a_caminho:['entregue','Marcar como entregue']};
-  const $=s=>document.querySelector(s);
+  const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
   const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const eur=v=>v.toLocaleString('pt-PT',{style:'currency',currency:'EUR'});
   const hora=ts=>new Date(ts).toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'});
-  let vistos=null, timer=null;
+  let vistos=null, timer=null, aba='pedidos';
 
   async function api(ficheiro,dados){
     const r=await fetch(API+ficheiro,dados?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(dados)}:{});
@@ -100,16 +139,74 @@ header .info i{width:8px;height:8px;border-radius:50%;background:var(--green);di
 
   function mostrarLogin(msg){
     clearInterval(timer);
-    $('#board').hidden=true;$('#info').hidden=true;$('#login').hidden=false;
+    ['#board','#ementa','#resumo','#info','#tabs'].forEach(s=>$(s).hidden=true);$('#login').hidden=false;
     $('#err').textContent=msg||'';
   }
 
-  async function carregar(){
+  /* shows the chosen tab; returns false when the session is not valid */
+  function sessaoOk(r,alvo){
+    if(r.status===401){mostrarLogin();return false}
+    if(r.status===403){mostrarLogin('Esta conta não é do restaurante.');return false}
+    if(!r.ok){$(alvo).innerHTML=`<p class="empty">${esc(r.erro)}</p>`}
+    $('#login').hidden=true;$('#info').hidden=false;$('#tabs').hidden=false;
+    ['#board','#ementa','#resumo'].forEach(s=>$(s).hidden=s!==alvo);
+    return r.ok;
+  }
+
+  function carregar(){return aba==='ementa'?carregarEmenta():aba==='resumo'?carregarResumo():carregarPedidos()}
+
+  /* ---------- Ementa: price and "sold out" ---------- */
+  async function carregarEmenta(){
+    const r=await api('admin_produtos.php');
+    if(!sessaoOk(r,'#ementa'))return;
+    $('#ementa').innerHTML=`<table class="menu-t"><thead><tr><th>Produto</th><th>Preço</th><th>Estado</th></tr></thead><tbody>${r.produtos.map(p=>`
+      <tr class="${p.disponivel?'':'off'}">
+        <td>${esc(p.nome)}<br><small>${esc(p.categoria)}${p.popular?' · mais pedido':''}</small></td>
+        <td><label class="price"><input type="number" min="0.5" max="100" step="0.1" value="${p.preco.toFixed(2)}" data-preco="${esc(p.id)}" aria-label="Preço de ${esc(p.nome)}"> €<span class="ok" id="ok-${esc(p.id)}"></span></label></td>
+        <td><button class="tog ${p.disponivel?'':'off'}" data-disp="${esc(p.id)}" data-v="${p.disponivel?0:1}">${p.disponivel?'Disponível':'Esgotado'}</button></td>
+      </tr>`).join('')}</tbody></table>
+      <p class="done" style="margin-top:14px">Os produtos esgotados deixam de aparecer na app. As alterações valem para os pedidos novos.</p>`;
+  }
+  $('#ementa').addEventListener('change',async e=>{
+    const i=e.target.closest('input[data-preco]');if(!i)return;
+    const r=await api('admin_produtos.php',{id:i.dataset.preco,preco:i.value});
+    const ok=document.getElementById('ok-'+i.dataset.preco);
+    if(!r.ok){alert(r.erro);carregarEmenta();return}
+    i.value=(+i.value).toFixed(2);ok.textContent='✓ guardado';setTimeout(()=>ok.textContent='',2000);
+  });
+  $('#ementa').addEventListener('click',async e=>{
+    const b=e.target.closest('button[data-disp]');if(!b)return;
+    b.disabled=true;
+    const r=await api('admin_produtos.php',{id:b.dataset.disp,disponivel:b.dataset.v==='1'});
+    if(!r.ok)alert(r.erro);
+    carregarEmenta();
+  });
+
+  /* ---------- Resumo do dia ---------- */
+  async function carregarResumo(){
+    const r=await api('admin_resumo.php');
+    if(!sessaoOk(r,'#resumo'))return;
+    $('#resumo').innerHTML=`<div class="stats">
+        <div class="stat"><small>Pedidos hoje</small><b>${r.pedidos}</b></div>
+        <div class="stat"><small>Faturação</small><b>${eur(r.faturacao)}</b></div>
+        <div class="stat"><small>Valor médio</small><b>${eur(r.media)}</b></div>
+        <div class="stat"><small>Avaliação média</small><b>${r.avaliacao===null?'—':String(r.avaliacao).replace('.',',')+' ★'}</b></div>
+        <div class="stat"><small>Em curso · entregues · cancelados</small><b>${r.em_curso} · ${r.entregues} · ${r.cancelados}</b></div>
+      </div>
+      <div class="top5"><h2>Mais vendidos hoje</h2>${r.mais_vendidos.length?`<ol>${r.mais_vendidos.map((p,i)=>`<li><span>${i+1}. ${esc(p.nome)}</span><span>${p.quantidade} un. · ${eur(p.valor)}</span></li>`).join('')}</ol>`:'<p class="empty">Ainda não há vendas hoje.</p>'}</div>`;
+  }
+
+  $('#tabs').addEventListener('click',e=>{
+    const b=e.target.closest('button[data-aba]');if(!b)return;
+    aba=b.dataset.aba;
+    $$('#tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));
+    carregar();
+  });
+
+  /* ---------- Pedidos ---------- */
+  async function carregarPedidos(){
     const r=await api('admin_pedidos.php');
-    if(r.status===401)return mostrarLogin();
-    if(r.status===403)return mostrarLogin('Esta conta não é do restaurante.');
-    if(!r.ok){$('#board').innerHTML=`<p class="empty">${esc(r.erro)}</p>`;return}
-    $('#login').hidden=true;$('#board').hidden=false;$('#info').hidden=false;
+    if(!sessaoOk(r,'#board'))return;
 
     const novos=new Set(r.pedidos.filter(p=>p.estado==='confirmado').map(p=>p.id));
     const chegaram=vistos?[...novos].filter(id=>!vistos.has(id)):[];
@@ -153,7 +250,8 @@ header .info i{width:8px;height:8px;border-radius:50%;background:var(--green);di
 
   $('#sair').addEventListener('click',async()=>{await api('sair.php',{});vistos=null;mostrarLogin()});
 
-  function iniciar(){carregar();clearInterval(timer);timer=setInterval(carregar,5000)}
+  // orders and summary refresh every 5 s; the menu does not (it would reset what is being typed)
+  function iniciar(){carregar();clearInterval(timer);timer=setInterval(()=>{if(aba!=='ementa')carregar()},5000)}
   iniciar();
 })();
 </script>

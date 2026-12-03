@@ -97,6 +97,16 @@ CREATE TABLE pedido_itens (
     FOREIGN KEY (produto_id) REFERENCES produtos(id)
 );
 
+-- Tentativas de entrada falhadas (para bloquear quem tenta adivinhar palavras-passe)
+CREATE TABLE tentativas_login (
+    id        INT AUTO_INCREMENT PRIMARY KEY,
+    ip        VARCHAR(45)  NOT NULL,
+    email     VARCHAR(120) NOT NULL,
+    criado_em DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    INDEX (ip, criado_em),
+    INDEX (email, criado_em)
+);
+
 -- =====================================
 -- DADOS
 -- =====================================

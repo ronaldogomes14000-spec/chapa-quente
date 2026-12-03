@@ -9,7 +9,7 @@ Site, app instalável e backend de uma loja de entrega de hambúrgueres, em pret
 - `index.html` – página principal do site (apresentação, ementa, como funciona, instalar a app)
 - `app/index.html` – a app (HTML, CSS e JavaScript)
 - `api/` – backend em PHP (contas, ementa e pedidos)
-- `painel/index.html` – painel do restaurante (ver pedidos e mudar o estado)
+- `painel/index.html` – painel do restaurante: pedidos (mudar o estado), ementa (preços e esgotados) e resumo do dia
 - `database.sql` – base de dados MySQL com a ementa
 - `manifest.webmanifest`, `sw.js`, `icons/`, `screenshots/` – app instalável e modo sem internet
 
@@ -49,11 +49,14 @@ Todas as respostas são JSON. Os pedidos POST têm de ser enviados em JSON.
 | `pedido.php?id=` | GET | Estado de um pedido (só o dono) |
 | `avaliar.php` | POST | Avaliar um pedido entregue `{ id, estrelas }` |
 | `admin_pedidos.php` | GET / POST | Painel: listar pedidos / mudar estado `{ id, estado }` (só o restaurante) |
+| `admin_produtos.php` | GET / POST | Painel: ver a ementa / mudar preço ou esgotar `{ id, preco, disponivel }` (só o restaurante) |
+| `admin_resumo.php` | GET | Painel: pedidos, faturação, valor médio, avaliação e mais vendidos de hoje (só o restaurante) |
 
 Estados de um pedido: `confirmado` → `preparacao` → `a_caminho` → `entregue` (ou `cancelado`).
 
 ## Segurança
 - Palavras-passe guardadas com `password_hash` e verificadas com `password_verify`.
+- No máximo 5 tentativas de entrada erradas por conta (e 20 por computador) em 15 minutos; depois disso a entrada fica bloqueada.
 - Consultas com *prepared statements* (PDO), sem SQL montado com texto do utilizador.
 - O servidor recalcula sempre preços, extras, desconto, entrega e total: o browser só diz o que quer.
 - Cada cliente só vê e avalia os seus pedidos; o painel exige uma conta com `admin = 1`.
