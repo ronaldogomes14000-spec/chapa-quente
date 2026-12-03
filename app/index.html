@@ -14,7 +14,10 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Chapa Quente">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- fonts load without blocking the first paint -->
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap"></noscript>
 <style>
 /* Layout (old note): prototype navigator on the left, a phone that runs the whole app on the right. On phones the app fills the screen. */
 :root{
@@ -66,7 +69,7 @@ button{cursor:pointer;background:none;border:0;padding:0}
 .fld select option{background:var(--panel)}
 .fld .row{display:flex;gap:10px;align-items:center}
 .pw{position:relative}
-.pw button{position:absolute;right:0;bottom:8px;color:var(--mute);font-size:12px}
+.pw button{position:absolute;right:0;bottom:2px;color:var(--mute);font-size:12px;min-width:56px;min-height:32px;text-align:right}
 .btn{display:flex;align-items:center;justify-content:center;gap:8px;height:52px;border-radius:var(--r-btn);background:var(--yolk);color:var(--on-yolk);font-weight:700;font-size:15px;width:100%;transition:transform .12s, background .2s, opacity .2s}
 .btn:hover{background:var(--yolk-2)}
 .btn:active{transform:scale(.98)}
@@ -371,6 +374,10 @@ button{cursor:pointer;background:none;border:0;padding:0}
 .rate .stars .ic{width:34px;height:34px}
 .rate .stars path{fill:currentColor;stroke:none}
 .rate small{display:block;color:var(--mute);margin-top:8px;font-size:12px;min-height:15px}
+
+/* "new version" notice */
+.update{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom, 0px));z-index:60;background:var(--cream);color:var(--on-yolk);padding:8px 8px 8px 16px;border-radius:14px;display:flex;gap:12px;align-items:center;font-weight:700;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.45);width:max-content;max-width:calc(100% - 32px)}
+.update button{background:var(--on-yolk);color:var(--yolk);border:0;border-radius:10px;padding:9px 14px;font:inherit;font-weight:700;cursor:pointer}
 /* fixes from the test run */
 .ci-b h4{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;padding-right:18px}
 .toast{white-space:normal;width:max-content;line-height:1.35}
@@ -475,7 +482,7 @@ button{cursor:pointer;background:none;border:0;padding:0}
         <p class="auth-k">Vamos criar</p>
         <h2>A sua conta</h2>
         <form class="auth-body" id="f-signup" novalidate>
-          <div class="steps" aria-label="Passo 1 de 4"><i class="on"></i><i></i><i></i><i></i></div>
+          <div class="steps" role="img" aria-label="Passo 1 de 4"><i class="on"></i><i></i><i></i><i></i></div>
           <div class="fld"><label for="su-name">Nome completo</label><input id="su-name" autocomplete="name" placeholder="O seu nome"></div>
           <div class="fld"><label for="su-email">Email</label><input id="su-email" type="email" autocomplete="email" placeholder="nome@exemplo.pt"></div>
           <div class="fld pw"><label for="su-pass">Palavra-passe</label><input id="su-pass" type="password" autocomplete="new-password" placeholder="Mínimo 6 caracteres"><button type="button" data-pw="su-pass">Mostrar</button></div>
@@ -516,7 +523,7 @@ button{cursor:pointer;background:none;border:0;padding:0}
         <p class="auth-k">Indique o seu</p>
         <h2>Telemóvel</h2>
         <form class="auth-body" id="f-phone" novalidate>
-          <div class="steps"><i class="on"></i><i class="on"></i><i></i><i></i></div>
+          <div class="steps" role="img" aria-label="Passo 2 de 4"><i class="on"></i><i class="on"></i><i></i><i></i></div>
           <div class="fld"><label for="ph-region">País</label>
             <select id="ph-region"><option value="+351">Portugal (+351)</option><option value="+55">Brasil (+55)</option><option value="+244">Angola (+244)</option><option value="+258">Moçambique (+258)</option></select>
           </div>
@@ -538,7 +545,7 @@ button{cursor:pointer;background:none;border:0;padding:0}
         <p class="auth-k">Introduza o</p>
         <h2>Código</h2>
         <div class="auth-body">
-          <div class="steps"><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div>
+          <div class="steps" role="img" aria-label="Passo 3 de 4"><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div>
           <p style="margin:0;color:var(--mute);line-height:1.5">Enviámos um código de 4 dígitos por SMS para <b style="color:var(--cream)" id="otp-to">+351 912 345 678</b>.</p>
           <div class="otp" id="otp">
             <input id="otp-1" inputmode="numeric" autocomplete="one-time-code" aria-label="Dígito 1">
@@ -563,7 +570,7 @@ button{cursor:pointer;background:none;border:0;padding:0}
         <p class="auth-k">Ativar</p>
         <h2>Notificações</h2>
         <div class="auth-body" style="gap:4px">
-          <div class="steps" style="margin-bottom:18px"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div>
+          <div class="steps" role="img" aria-label="Passo 4 de 4" style="margin-bottom:18px"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div>
           <p style="margin:0 0 10px;color:var(--mute);line-height:1.5">Escolha o que quer receber. Pode alterar mais tarde no perfil.</p>
           <div class="toggle-row"><div><b>Estado do pedido</b><small>Preparação, saída e entrega</small></div><label class="sw"><input type="checkbox" id="n-status" checked aria-label="Estado do pedido"><span></span></label></div>
           <div class="toggle-row"><div><b>Promoções e cupões</b><small>No máximo 2 por semana</small></div><label class="sw"><input type="checkbox" id="n-promo" checked aria-label="Promoções e cupões"><span></span></label></div>
@@ -1109,7 +1116,9 @@ $('#otp').addEventListener('paste',e=>{const d=(e.clipboardData.getData('text')|
 $('#otp-resend').addEventListener('click',()=>{toast('Novo código enviado');startOtp()});
 $('#otp-go').addEventListener('click',()=>{toast('Número verificado');show('notif')});
 const AUTH=['signup','login','phone','otp','notif','location'];
-function enterApp(msg){S.logged=true;save();S.hist=[];show('home',{push:false});toast(msg)}
+function enterApp(msg){S.logged=true;save();S.hist=[];show('home',{push:false});
+  if(S.pendingDetail){S.detail=S.pendingDetail;S.pendingDetail=null;show('detail')} // product chosen on the site before signing in
+  toast(msg)}
 $('#f-login').addEventListener('submit',async e=>{
   e.preventDefault();const m=$('#li-email').value.trim(),p=$('#li-pass').value;
   const err=!/^\S+@\S+\.\S+$/.test(m)?'Indique um email válido.':p.length<6?'A palavra-passe tem pelo menos 6 caracteres.':'';
@@ -1190,7 +1199,10 @@ document.addEventListener('submit',e=>{
 /* boot */
 fillIcons(document);
 updBadge();
-const start=(location.hash||'').slice(1);
+let start=(location.hash||'').slice(1);
+/* direct link to a product, e.g. #detail/picanha from the site's "Pedir" button */
+if(start.startsWith('detail/')){const id=start.slice(7);if(byId(id)){S.detail=id;S.pendingDetail=id}start='detail'}
+$('#li-email').value=store.get('email',''); // the login screen remembers the last email
 if(!S.logged)show(AUTH.includes(start)?start:(store.get('email','')?'login':'signup'),{push:false});
 else show(RENDER[start]&&!AUTH.includes(start)?start:'home',{push:false});
 
@@ -1205,7 +1217,18 @@ $('#install').addEventListener('click',async()=>{
 window.addEventListener('offline',()=>toast('Sem ligação à internet'));
 window.addEventListener('online',()=>toast('Ligação restabelecida'));
 /* works offline once opened (needs http/https, not file://) */
-if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('../sw.js').catch(()=>{});
+if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
+  /* when a new version is published, the new service worker takes over; offer to reload */
+  const had=!!navigator.serviceWorker.controller;
+  navigator.serviceWorker.register('../sw.js').catch(()=>{});
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{
+    if(!had||document.querySelector('.update'))return;
+    const b=document.createElement('div');b.className='update';b.setAttribute('role','status');
+    b.innerHTML='<span>Há uma versão nova.</span><button type="button">Atualizar</button>';
+    b.querySelector('button').addEventListener('click',()=>location.reload());
+    document.body.appendChild(b);
+  });
+}
 })();
 </script>
 </body>

@@ -13,9 +13,17 @@
 <meta name="apple-mobile-web-app-title" content="Chapa Quente">
 <meta property="og:title" content="Chapa Quente · Hambúrgueres feitos na chapa">
 <meta property="og:description" content="Peça pelo site ou instale a app no telemóvel.">
-<meta property="og:image" content="icons/icon-512.png">
+<meta property="og:image" content="https://ronaldogomes14000-spec.github.io/chapa-quente/icons/icon-512.png">
+<meta property="og:url" content="https://ronaldogomes14000-spec.github.io/chapa-quente/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_PT">
+<meta name="twitter:card" content="summary">
+<link rel="canonical" href="https://ronaldogomes14000-spec.github.io/chapa-quente/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- fonts load without blocking the first paint -->
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap"></noscript>
 <style>
 /* Site da Chapa Quente: a mesma marca da app (preto e amarelo). A app em si está em app/. */
 :root{
@@ -46,6 +54,8 @@ h1,h2,h3{font-family:var(--f-display);letter-spacing:-.02em;line-height:1.05;mar
 .sec-h p{margin:0;color:var(--mute);max-width:420px}
 
 /* header */
+.update{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom, 0px));z-index:60;background:var(--cream);color:var(--on-yolk);padding:8px 8px 8px 16px;border-radius:14px;display:flex;gap:12px;align-items:center;font-weight:700;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.45);width:max-content;max-width:calc(100% - 32px)}
+.update button{background:var(--on-yolk);color:var(--yolk);border:0;border-radius:10px;padding:9px 14px;font:inherit;font-weight:700;cursor:pointer}
 .top{position:sticky;top:0;z-index:20;background:rgba(12,11,9,.86);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
 .top .wrap{display:flex;align-items:center;gap:28px;height:68px}
 .logo{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:var(--f-display);font-weight:800;font-size:20px}
@@ -69,7 +79,7 @@ h1,h2,h3{font-family:var(--f-display);letter-spacing:-.02em;line-height:1.05;mar
 .hero-art{position:relative;aspect-ratio:1;display:grid;place-items:center}
 .hero-art .disc{position:absolute;inset:6%;border-radius:50%;background:var(--yolk)}
 .hero-art .disc::after{content:"";position:absolute;inset:14%;border-radius:50%;background:var(--yolk-2)}
-.hero-art svg.burger{position:relative;width:78%;filter:drop-shadow(0 30px 30px rgba(0,0,0,.35));animation:float 5s ease-in-out infinite}
+.hero-art svg.burger{position:relative;width:78%;filter:drop-shadow(0 30px 30px rgba(0,0,0,.35));animation:float 5s ease-in-out infinite;will-change:transform}
 .hero-art svg.side{position:absolute;width:30%;filter:drop-shadow(0 14px 14px rgba(0,0,0,.3))}
 .hero-art .s1{left:0;bottom:6%}
 .hero-art .s2{right:2%;top:6%;width:24%}
@@ -248,7 +258,7 @@ footer p{margin:0}
 
 <header class="top">
   <div class="wrap">
-    <a class="logo" href="./"><img src="icons/icon-192.png" alt="">Chapa Quente</a>
+    <a class="logo" href="./"><img src="icons/icon-96.png" alt="" width="36" height="36">Chapa Quente</a>
     <nav aria-label="Secções">
       <a href="#ementa">Ementa</a>
       <a href="#como">Como funciona</a>
@@ -298,105 +308,105 @@ footer p{margin:0}
           <h3>Smash Clássico</h3>
           <div class="meta">★ 4,9 · 15–20 min · 640 kcal</div>
           <p>2 carnes de 80g, cheddar, pickles e molho da casa.</p>
-          <div class="f"><strong>8,90 €</strong><a href="app/">Pedir</a></div>
+          <div class="f"><strong>8,90 €</strong><a href="app/#detail/smash" aria-label="Pedir Smash Clássico">Pedir</a></div>
         </article>
         <article class="card" data-cat="burgers" data-pop="1">
           <div class="art" aria-hidden="true"><svg viewBox="0 0 120 100" style="--patty:#45210F;--cheese:#FFA51A"><use href="#i-burger"/></svg></div>
           <h3>Bacon Lovers</h3>
           <div class="meta">★ 4,8 · 18–25 min · 820 kcal</div>
           <p>Carne de 180g, bacon estaladiço e cebola caramelizada.</p>
-          <div class="f"><strong>10,90 €</strong><a href="app/">Pedir</a></div>
+          <div class="f"><strong>10,90 €</strong><a href="app/#detail/bacon" aria-label="Pedir Bacon Lovers">Pedir</a></div>
         </article>
         <article class="card" data-cat="burgers" data-pop="0" hidden>
           <div class="art" aria-hidden="true"><svg viewBox="0 0 120 100" style="--patty:#D48A2C;--cheese:#FFE07A"><use href="#i-burger"/></svg></div>
           <h3>Frango Crocante</h3>
           <div class="meta">★ 4,7 · 15–20 min · 710 kcal</div>
           <p>Frango panado, maionese de alho e alface.</p>
-          <div class="f"><strong>9,50 €</strong><a href="app/">Pedir</a></div>
+          <div class="f"><strong>9,50 €</strong><a href="app/#detail/frango" aria-label="Pedir Frango Crocante">Pedir</a></div>
         </article>
         <article class="card" data-cat="burgers" data-pop="0" hidden>
           <div class="art" aria-hidden="true"><svg viewBox="0 0 120 100" style="--patty:#7C8A34;--cheese:#F6EBCB;--bun:#C9893A"><use href="#i-burger"/></svg></div>
           <h3>Veggie Grão</h3>
           <div class="meta">★ 4,6 · 15–20 min · 520 kcal</div>
           <p>Grão-de-bico, rúcula, tomate e tahini.</p>
-          <div class="f"><strong>8,50 €</strong><a href="app/">Pedir</a></div>
+          <div class="f"><strong>8,50 €</strong><a href="app/#detail/veggie" aria-label="Pedir Veggie Grão">Pedir</a></div>
         </article>
         <article class="card" data-cat="burgers" data-pop="1">
           <div class="art" aria-hidden="true"><svg viewBox="0 0 120 100" style="--patty:#3A1A0C;--cheese:#FF9419;--leaf:#4AA53A"><use href="#i-burger"/></svg></div>
           <h3>Picanha BBQ</h3>
           <div class="meta">★ 4,9 · 20–25 min · 890 kcal</div>
           <p>Carne de picanha de 200g e molho barbecue da casa.</p>
-          <div class="f"><strong>12,90 €</strong><a href="app/">Pedir</a></div>
+          <div class="f"><strong>12,90 €</strong><a href="app/#detail/picanha" aria-label="Pedir Picanha BBQ">Pedir</a></div>
         </article>
         <article class="card" data-cat="combos" data-pop="1">
           <div class="art" aria-hidden="true"><span class="combo"><svg viewBox="0 0 120 100" style=""><use href="#i-burger"/></svg><svg viewBox="0 0 120 100"><use href="#i-fries"/></svg></span></div>
           <h3>Menu Smash</h3>
           <div class="meta">★ 4,9 · 15–20 min · 1180 kcal</div>
           <p>Smash Clássico + batatas médias + refrigerante.</p>
-          <div class="f"><strong>12,90 €</strong><a href="app/">Pedir</a></div>
+          <div class="f"><strong>12,90 €</strong><a href="app/#detail/combo-smash" aria-label="Pedir Menu Smash">Pedir</a></div>
         </article>
         <article class="card" data-cat="combos" data-pop="0" hidden>
           <div class="art" aria-hidden="true"><span class="combo"><svg viewBox="0 0 120 100" style="--patty:#D48A2C;--cheese:#FFE07A"><use href="#i-burger"/></svg><svg viewBox="0 0 120 100"><use href="#i-fries"/></svg></span></div>
           <h3>Menu Frango</h3>
           <div class="meta">★ 4,7 · 15–20 min · 1240 kcal</div>
           <p>Frango Crocante + batatas médias + refrigerante.</p>
-          <div class="f"><strong>13,50 €</strong><a href="app/">Pedir</a></div>
+          <div class="f"><strong>13,50 €</strong><a href="app/#detail/combo-frango" aria-label="Pedir Menu Frango">Pedir</a></div>
         </article>
         <article class="card" data-cat="bowls" data-pop="0" hidden>
           <div class="art" aria-hidden="true"><svg viewBox="0 0 120 100" style=""><use href="#i-bowl"/></svg></div>
           <h3>Bowl Teriyaki</h3>
           <div class="meta">★ 4,8 · 15–20 min · 580 kcal</div>
           <p>Arroz, frango teriyaki, edamame e sésamo.</p>
-          <div class="f"><strong>10,50 €</strong><a href="app/">Pedir</a></div>
+          <div class="f"><strong>10,50 €</strong><a href="app/#detail/bowl-teri" aria-label="Pedir Bowl Teriyaki">Pedir</a></div>
         </article>
         <article class="card" data-cat="bowls" data-pop="0" hidden>
           <div class="art" aria-hidden="true"><svg viewBox="0 0 120 100" style="--top:#C9361F;--rim:#46C26B"><use href="#i-bowl"/></svg></div>
           <h3>Bowl Mexicano</h3>
           <div class="meta">★ 4,6 · 15–20 min · 610 kcal</div>
           <p>Arroz, carne desfiada, feijão preto e guacamole.</p>
-          <div class="f"><strong>9,90 €</strong><a href="app/">Pedir</a></div>
+          <div class="f"><strong>9,90 €</strong><a href="app/#detail/bowl-mex" aria-label="Pedir Bowl Mexicano">Pedir</a></div>
         </article>
         <article class="card" data-cat="bebidas" data-pop="0" hidden>
           <div class="art" aria-hidden="true"><svg viewBox="0 0 120 100" style=""><use href="#i-drink"/></svg></div>
           <h3>Refrigerante lata</h3>
           <div class="meta">★ 4,8 · 5 min · 140 kcal</div>
           <p>Cola, laranja ou ice tea. 330ml.</p>
-          <div class="f"><strong>1,90 €</strong><a href="app/">Pedir</a></div>
+          <div class="f"><strong>1,90 €</strong><a href="app/#detail/refri" aria-label="Pedir Refrigerante lata">Pedir</a></div>
         </article>
         <article class="card" data-cat="bebidas" data-pop="1">
           <div class="art" aria-hidden="true"><svg viewBox="0 0 120 100" style="--cup:#7A4A28"><use href="#i-drink"/></svg></div>
           <h3>Batido Ovomaltine</h3>
           <div class="meta">★ 4,9 · 8–10 min · 560 kcal</div>
           <p>Gelado de baunilha batido com Ovomaltine.</p>
-          <div class="f"><strong>4,90 €</strong><a href="app/">Pedir</a></div>
+          <div class="f"><strong>4,90 €</strong><a href="app/#detail/shake" aria-label="Pedir Batido Ovomaltine">Pedir</a></div>
         </article>
         <article class="card" data-cat="acomp" data-pop="1">
           <div class="art" aria-hidden="true"><svg viewBox="0 0 120 100" style=""><use href="#i-fries"/></svg></div>
           <h3>Batatas Rústicas</h3>
           <div class="meta">★ 4,8 · 10 min · 420 kcal</div>
           <p>Com casca, alecrim e flor de sal.</p>
-          <div class="f"><strong>3,50 €</strong><a href="app/">Pedir</a></div>
+          <div class="f"><strong>3,50 €</strong><a href="app/#detail/batata" aria-label="Pedir Batatas Rústicas">Pedir</a></div>
         </article>
         <article class="card" data-cat="acomp" data-pop="0" hidden>
           <div class="art" aria-hidden="true"><svg viewBox="0 0 120 100" style=""><use href="#i-nuggets"/></svg></div>
           <h3>Nuggets (8 un.)</h3>
           <div class="meta">★ 4,6 · 10 min · 380 kcal</div>
           <p>Peito de frango panado com molho de mostarda e mel.</p>
-          <div class="f"><strong>4,50 €</strong><a href="app/">Pedir</a></div>
+          <div class="f"><strong>4,50 €</strong><a href="app/#detail/nuggets" aria-label="Pedir Nuggets (8 un.)">Pedir</a></div>
         </article>
         <article class="card" data-cat="doces" data-pop="0" hidden>
           <div class="art" aria-hidden="true"><svg viewBox="0 0 120 100" style=""><use href="#i-sundae"/></svg></div>
           <h3>Sundae Caramelo</h3>
           <div class="meta">★ 4,9 · 5 min · 410 kcal</div>
           <p>Gelado de nata, caramelo e amendoim.</p>
-          <div class="f"><strong>3,90 €</strong><a href="app/">Pedir</a></div>
+          <div class="f"><strong>3,90 €</strong><a href="app/#detail/sundae" aria-label="Pedir Sundae Caramelo">Pedir</a></div>
         </article>
         <article class="card" data-cat="doces" data-pop="0" hidden>
           <div class="art" aria-hidden="true"><svg viewBox="0 0 120 100" style="--sauce:#4A2412"><use href="#i-sundae"/></svg></div>
           <h3>Sundae Chocolate</h3>
           <div class="meta">★ 4,8 · 5 min · 440 kcal</div>
           <p>Gelado de nata, chocolate quente e granulado.</p>
-          <div class="f"><strong>3,90 €</strong><a href="app/">Pedir</a></div>
+          <div class="f"><strong>3,90 €</strong><a href="app/#detail/sundae-choc" aria-label="Pedir Sundae Chocolate">Pedir</a></div>
         </article></div>
     </div>
   </section>
@@ -473,7 +483,18 @@ footer p{margin:0}
   window.addEventListener('appinstalled',()=>{btn.hidden=true;document.getElementById('installed').style.display='block'});
 
   /* guarda o site e a app para funcionarem sem internet (só em http/https) */
-  if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+  if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
+    /* when a new version is published, the new service worker takes over; offer to reload */
+    const had=!!navigator.serviceWorker.controller;
+    navigator.serviceWorker.register('sw.js').catch(()=>{});
+    navigator.serviceWorker.addEventListener('controllerchange',()=>{
+      if(!had||document.querySelector('.update'))return;
+      const b=document.createElement('div');b.className='update';b.setAttribute('role','status');
+      b.innerHTML='<span>Há uma versão nova.</span><button type="button">Atualizar</button>';
+      b.querySelector('button').addEventListener('click',()=>location.reload());
+      document.body.appendChild(b);
+    });
+  }
 })();
 </script>
 </body>

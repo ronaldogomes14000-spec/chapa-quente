@@ -1,7 +1,7 @@
 /* Service worker: guarda o site e a app no dispositivo para abrirem rápido e funcionarem sem internet. */
-const CACHE = 'chapa-quente-v6';
+const CACHE = 'chapa-quente-v7';
 const FILES = ['./', './index.html', './app/', './app/index.html', './manifest.webmanifest',
-  './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './icons/favicon-32.png'];
+  './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './icons/favicon-32.png', './icons/icon-96.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
